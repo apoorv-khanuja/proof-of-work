@@ -1,0 +1,171 @@
+        <section class="chapter" id="energy" aria-labelledby="energy-title">
+          <header class="chapter__head">
+            <p class="chapter__num">Chapter 7</p>
+            <h2 class="chapter__title" id="energy-title">From hashes to watts</h2>
+            <p class="chapter__lede">
+              Every try takes a little energy. One block header and one guess are enough to estimate
+              how much the whole network uses.
+            </p>
+          </header>
+
+          <div class="prose">
+            <p>
+              Power is the rate (watts). Energy is the amount (joules, or kilowatt-hours). A satoshi
+              (sat) is a hundred-millionth of a bitcoin.
+            </p>
+          </div>
+
+          <div class="stage stage--narrow" data-lab="energy">
+            <p class="stage__stamp">
+              <span class="chip" data-chip>Snapshot</span>
+              <span data-stamp>Block 982,078 · 28 Dec 2026</span>
+            </p>
+
+            <div class="slider">
+              <div class="slider__head">
+                <label for="energy-jth">Energy per trillion hashes</label>
+                <span class="slider__value nowrap" data-jth-label>13.5 joules</span>
+              </div>
+              <div class="slider__track">
+                <input id="energy-jth" type="range" min="10" max="30" step="0.1" value="13.5" data-jth disabled />
+                <button class="slider__mark slider__mark--before" type="button" aria-pressed="true" data-machine="13.5" data-name="Antminer S21 XP" disabled>S21 XP</button>
+                <button class="slider__mark" type="button" aria-pressed="false" data-machine="15" data-name="Apollo III, ECO mode" disabled>Apollo III</button>
+              </div>
+              <p class="stage__note energy__machines">The marks are two real mining machines.</p>
+            </div>
+
+            <p class="stage__say stage__say--hold" data-say>
+              One watt for one second buys about <strong class="nowrap">74 billion tries</strong> at
+              this efficiency. A block takes about <span class="nowrap">544 sextillion</span> tries.
+            </p>
+            <p class="vh" aria-live="polite" data-announce></p>
+
+            <div class="energy__scene">
+              <p class="stage__note">Illustrative: as if every machine were this efficient.</p>
+              <dl class="stats energy__figures">
+                <div class="stat">
+                  <dt>Network power, estimated</dt>
+                  <dd data-power>12.2 <span class="stat__unit">GW</span></dd>
+                </div>
+                <div class="stat">
+                  <dt>Energy per block, estimated</dt>
+                  <dd data-energy>2.04 <span class="stat__unit">million kWh</span></dd>
+                </div>
+                <div class="stat">
+                  <dt>Earned per kWh, before costs</dt>
+                  <dd data-sats>153 <span class="stat__unit">sats</span></dd>
+                </div>
+              </dl>
+            </div>
+            <noscript><p class="noscript">These figures are for one machine, the Antminer S21 XP. With JavaScript on you can try others, and the page reads the newest block.</p></noscript>
+          </div>
+
+          <div class="prose">
+            <p>
+              One watt on its own would need about
+              <span class="nowrap" data-years>230,000 years</span> to find a block, on average. The
+              whole network takes about ten minutes.
+            </p>
+            <p>
+              The energy behind a block is already spent. Checking the proof takes one try. Replacing the block
+              means redoing it and every block after it, as chapter&nbsp;6 showed.
+            </p>
+            <p>
+              Miners can stop at any moment and lose no progress, because no try builds on the last.
+              What does a customer like that do to a power grid?
+            </p>
+          </div>
+
+          <details class="sources">
+            <summary>Numbers and sources</summary>
+            <div class="sources__body">
+              <p>The sums, with units:</p>
+              <ul>
+                <li>Tries per joule = 10<sup>12</sup> ÷ joules per trillion hashes (J/TH). One watt for one second is one joule, and one try is one hash of a header.</li>
+                <li>Hashes per block = difficulty × 2<sup>32</sup>, on average.</li>
+                <li>Hash rate = hashes per block ÷ 600 seconds. 1 TH/s is 10<sup>12</sup> hashes a second, and 1 EH/s is 10<sup>18</sup>.</li>
+                <li>Power (W) = hash rate (TH/s) × J/TH.</li>
+                <li>Energy per block (J) = power × 600 seconds. 1 kWh is 3,600,000 J.</li>
+                <li>Sats per kWh = subsidy ÷ energy per block (kWh).</li>
+                <li>Years for one watt = energy per block (J) ÷ 1 W ÷ 31,557,600 seconds in a year. It is an average: luck could make it far shorter or longer.</li>
+              </ul>
+              <p>The same figures, less rounded, so you can check them by hand:</p>
+              <dl class="energy__exact" data-exact>
+                <div><dt>Difficulty</dt><dd data-key="difficulty">126,670,118,000,000</dd></div>
+                <div><dt>Joules per trillion hashes</dt><dd data-key="jth">13.5</dd></div>
+                <div><dt>Tries per joule</dt><dd data-key="tries">74,074,074,070</dd></div>
+                <div><dt>Hashes per block</dt><dd data-key="hashes">544,044,014,000,000,000,000,000</dd></div>
+                <div><dt>Hash rate, EH/s</dt><dd data-key="rate">906.7400234</dd></div>
+                <div><dt>Power, W</dt><dd data-key="power">12,240,990,320</dd></div>
+                <div><dt>Energy per block, J</dt><dd data-key="joules">7,344,594,190,000</dd></div>
+                <div><dt>Energy per block, kWh</dt><dd data-key="kwh">2,040,165.053</dd></div>
+                <div><dt>Subsidy, sats</dt><dd data-key="subsidy">312,500,000</dd></div>
+                <div><dt>Sats per kWh</dt><dd data-key="sats">153.1738815</dd></div>
+                <div><dt>Years for one watt</dt><dd data-key="years">232,736.1456</dd></div>
+              </dl>
+              <ul>
+                <li>
+                  A header's difficulty reflects how fast miners hashed in the previous two-week
+                  stretch. It gives the network's hash rate, here about
+                  <span class="nowrap" data-rate>907 EH/s</span>. The slider is the guess at how
+                  efficient its machines are, and the two together give its power.
+                </li>
+                <li>
+                  Hash rate, power and energy are estimates. Difficulty is fixed for 2,016 blocks, so
+                  it trails machines switching on or off, and the sum assumes a block every ten
+                  minutes. Luck alone typically moves it by about 2% (one standard deviation, 1 ÷
+                  √2,016).
+                </li>
+                <li>
+                  The slider is a scenario, not a reading. No header says which machines ran. Its ends,
+                  10 and 30, are a choice.
+                </li>
+                <li>
+                  Earned per kWh counts only the block subsidy, the new bitcoin each block creates, so it is not profit. Transaction fees
+                  would add to it. Pool fees, time offline, cooling and other loads on the site, and
+                  the cost of machines and buildings would take from it, and so would the electricity
+                  itself.
+                </li>
+                <li>
+                  Power and energy are for the machines only, measured wherever the J/TH figure was.
+                  Cooling and the rest of a site are extra.
+                </li>
+                <li>
+                  Difficulty is worked out from the header's bits field as in GetDifficulty, in Bitcoin
+                  Core's
+                  <a href="https://github.com/bitcoin/bitcoin/blob/master/src/rpc/blockchain.cpp">src/rpc/blockchain.cpp</a>,
+                  read 29 Dec 2026. The header comes live from the public mempool.space API. When that
+                  is unavailable the page uses a saved one: block&nbsp;982,078, from the AWS Public
+                  Blockchain Data set, read 29 Dec 2026.
+                </li>
+                <li>
+                  Difficulty × 2<sup>32</sup> is the usual close approximation. The exact average is
+                  2<sup>256</sup> ÷ (target + 1), which is 0.0015% higher.
+                </li>
+                <li>
+                  600 seconds and the halving every 210,000 blocks are nPowTargetSpacing and
+                  nSubsidyHalvingInterval in
+                  <a href="https://github.com/bitcoin/bitcoin/blob/master/src/kernel/chainparams.cpp">src/kernel/chainparams.cpp</a>.
+                  The subsidy follows GetBlockSubsidy in
+                  <a href="https://github.com/bitcoin/bitcoin/blob/master/src/validation.cpp">src/validation.cpp</a>.
+                  Both read 29 Dec 2026.
+                </li>
+                <li>
+                  Antminer S21 XP: 270 TH/s, 3,645 W, 13.5 J/TH at the wall. Recorded on 6 Dec 2026
+                  from the maker's page,
+                  <a href="https://support.bitmain.com/hc/en-us/articles/35383015643673-S21-XP-Specifications">Bitmain support, S21 XP Specifications</a>.
+                </li>
+                <li>
+                  Apollo III, ECO mode: 10 TH/s, 150 W, 15 J/TH at the board, plus or minus 10%. At the
+                  wall it uses more, because the power supply loses some. Recorded on 6 Dec 2026 from
+                  the maker's page,
+                  <a href="https://www.futurebit.io/apollo-3">FutureBit, Apollo III</a>.
+                </li>
+                <li>
+                  The machines are there for scale. They are not recommendations, and neither is an
+                  estimate of the network's average.
+                </li>
+              </ul>
+            </div>
+          </details>
+        </section>

@@ -1,0 +1,116 @@
+        <section class="chapter" id="retarget" aria-labelledby="retarget-title">
+          <header class="chapter__head">
+            <p class="chapter__num">Chapter 5</p>
+            <h2 class="chapter__title" id="retarget-title">The heartbeat</h2>
+            <p class="chapter__lede">
+              When machines join, blocks speed up. Then a rule pulls them back to about ten minutes.
+            </p>
+          </header>
+
+          <div class="prose">
+            <p>
+              Mining power, or hash rate, is how many tries all the miners make each second. Double it,
+              and see what the rule does.
+            </p>
+          </div>
+
+          <div class="stage stage--narrow" data-lab="retarget">
+            <p class="stage__stamp">
+              <span class="chip">Illustrative</span>
+              <span data-note>Faint squares: ten-minute pace. 24&nbsp;blocks each.</span>
+            </p>
+
+            <div class="field retarget__power" role="group" aria-labelledby="retarget-power-label">
+              <span class="field__label" id="retarget-power-label">Mining power</span>
+              <div class="seg seg--fill" data-power>
+                <label><input type="radio" name="retarget-power" value="0.5" disabled />&frac12;&times;</label>
+                <label><input type="radio" name="retarget-power" value="1" checked disabled />1&times;</label>
+                <label><input type="radio" name="retarget-power" value="2" disabled />2&times;</label>
+                <label><input type="radio" name="retarget-power" value="4" disabled />4&times;</label>
+              </div>
+            </div>
+
+            <div class="retarget__tray">
+              <canvas data-tray role="img" aria-label="Blocks stacked by the day they were found. All 2,016 took 14 days, on pace."></canvas>
+            </div>
+
+            <div class="stage__actions">
+              <button class="btn btn--primary retarget__run" type="button" data-run disabled>Run one period</button>
+              <button class="btn btn--quiet" type="button" data-reset disabled>Reset</button>
+            </div>
+
+            <p class="stage__say stage__say--hold" data-say aria-live="polite">
+              At ten minutes each, 2,016 blocks take <strong>14&nbsp;days</strong>. That is one&nbsp;period.
+            </p>
+
+            <dl class="stats retarget__stats">
+              <div class="stat">
+                <dt data-pace-label>Expected block time</dt>
+                <dd><span data-pace>10.0</span><span class="stat__unit">min</span></dd>
+              </div>
+              <div class="stat">
+                <dt>Difficulty since start</dt>
+                <dd data-difficulty>1.00&times;</dd>
+              </div>
+            </dl>
+            <noscript><p class="noscript">This part needs JavaScript. It simulates blocks under Bitcoin's real adjustment rule.</p></noscript>
+          </div>
+
+          <div class="prose">
+            <p>
+              No person sets the pace. After every 2,016 blocks, each node (a computer that checks
+              the rules) reads how long they took and moves the target to match. Too fast, and the
+              target shrinks. Too slow, and it grows.
+            </p>
+            <p>
+              Every node does the same sum, so they all get the same target. A block that uses any
+              other is refused.
+            </p>
+            <p data-real>
+              A real one: the 2,016 blocks that ended on 27 Dec 2026 took 14 days 21 hours, so the
+              rule cut difficulty by 5.9%.
+            </p>
+            <p>If someone had more power, could they rewrite old blocks?</p>
+          </div>
+
+          <details class="sources">
+            <summary>Numbers and sources</summary>
+            <div class="sources__body">
+              <ul>
+                <li>
+                  The rule is Bitcoin Core's, from
+                  <a href="https://github.com/bitcoin/bitcoin/blob/master/src/pow.cpp">src/pow.cpp</a>,
+                  read 29 Dec 2026. The code here is checked against Bitcoin Core's own test cases. New target = old target × time taken ÷ 1,209,600
+                  seconds, which is two weeks.
+                </li>
+                <li>
+                  The time taken counts as no less than a quarter of two weeks and no more than four
+                  times two weeks, so one adjustment changes the target by four times at most. The
+                  target can never be easier than the limit Bitcoin started with.
+                </li>
+                <li>
+                  A quirk: the time runs from the first block of the period to its last. That spans
+                  2,015 gaps between blocks, but the rule divides by the time for 2,016. The stage
+                  gives every finished period the rule's time. With
+                  steady mining power, blocks settle about a tenth of a percent slower than ten
+                  minutes. Half of that is the missing gap and half is the randomness of the waits.
+                </li>
+                <li>
+                  The stage is a simulation, sped up. It starts at exactly ten minutes a block.
+                  After that, waits between blocks are drawn at random from an exponential
+                  distribution, which is how tries with no memory behave. A mark stands on the day
+                  its last block was found, over pale marks for exactly ten minutes a block. In a
+                  very slow period a column covers two days, or seven. In a fast one the marks are
+                  smaller, 12 blocks or 8. The line above the picture says which.
+                  Mining power and difficulty are shown against where they started. The starting
+                  target is a real one, from block&nbsp;68,543. Each block carries its true arrival time.
+                  Real miners' clocks are less tidy.
+                </li>
+                <li data-real-source>
+                  The real adjustment is worked out in your browser from block headers saved with
+                  this page.
+                </li>
+              </ul>
+            </div>
+          </details>
+        </section>

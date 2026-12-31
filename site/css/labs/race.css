@@ -1,0 +1,87 @@
+/* Chapter 6: the two chains, and the odds in the sources. */
+
+.race__inputs {
+  row-gap: var(--s-3);
+}
+
+.race__track canvas {
+  width: 100%;
+  height: 8.5rem;
+}
+
+/* Room for the longest result, so nothing moves when it changes. */
+[data-lab="race"] .stage__say {
+  --lines: 4;
+}
+
+@media (max-width: 24em) {
+  [data-lab="race"] .stage__say {
+    --lines: 5;
+  }
+
+  /* Both buttons stay on one row whatever the first one says. */
+  [data-lab="race"] .stage__actions .btn {
+    padding-inline: var(--s-2);
+  }
+}
+
+@media (max-width: 21em) {
+  [data-lab="race"] .stage__say {
+    --lines: 6;
+  }
+}
+
+@media (min-width: 48em) {
+  [data-lab="race"] .stage__say {
+    --lines: 2;
+  }
+
+  .race__track canvas {
+    height: 11rem;
+  }
+}
+
+.race__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.race__table caption {
+  padding-bottom: var(--s-2);
+  font-weight: var(--w-label);
+  text-align: left;
+}
+
+.race__table :is(th, td) {
+  padding: var(--s-2) var(--s-2) var(--s-2) 0;
+  border-top: 1px solid var(--hair);
+  font-weight: var(--w-body);
+  text-align: left;
+  vertical-align: bottom;
+}
+
+.race__table thead th {
+  border-top: 0;
+  color: var(--muted);
+  font-size: var(--fs-hint);
+}
+
+/* The canvas appears with the script that draws it. */
+[data-lab="race"] canvas {
+  visibility: hidden;
+}
+
+[data-lab="race"][data-lab-state="ready"] canvas {
+  visibility: visible;
+}
+
+/* Without scripts nothing can be set or run, so the sentence stays. */
+@media (scripting: none) {
+  .race__inputs,
+  [data-lab="race"] .stage__stamp,
+  .race__track,
+  [data-lab="race"] .stage__actions {
+    display: none;
+  }
+}

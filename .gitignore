@@ -1,0 +1,10 @@
+node_modules/
+coverage/
+*.log
+.env
+.env.*
+.DS_Store
+.idea/
+.vscode/
+# Local screenshots and reports from test runs.
+tests/e2e/out/

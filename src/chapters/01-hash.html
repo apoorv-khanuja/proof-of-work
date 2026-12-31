@@ -1,0 +1,118 @@
+        <section class="chapter" id="hash" aria-labelledby="hash-title">
+          <header class="chapter__head">
+            <p class="chapter__num">Chapter 1</p>
+            <h2 class="chapter__title" id="hash-title">A fingerprint for anything</h2>
+            <p class="chapter__lede">
+              Proof of work rests on one tool. It turns any data into a fingerprint, called a hash.
+            </p>
+          </header>
+
+          <div class="stage stage--narrow" data-lab="hash">
+            <p class="stage__stamp hash__live">
+              <span class="chip" data-chip>Real</span>
+              <span class="chip chip--failed" data-disagrees hidden>Browser disagrees</span>
+              <span>SHA-256, run in your browser</span>
+            </p>
+
+            <div class="hash__part hash__live">
+              <label class="field">
+                <span class="field__label">Type anything</span>
+                <input
+                  class="input input--big"
+                  id="hash-input"
+                  type="text"
+                  value="Hello, Bitcoin"
+                  maxlength="96"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  data-input
+                  disabled
+                />
+              </label>
+              <div class="hash__line">
+                <p class="field__hint" data-size>14 bytes in, always 256 bits out</p>
+                <div class="bits hash__byte" data-byte role="img" aria-label="The changed byte" hidden></div>
+              </div>
+            </div>
+
+            <div class="hash__part">
+              <noscript><p>"Hello, Bitcoin" has this fingerprint:</p></noscript>
+              <p class="stage__label hash__live" data-title>Fingerprint</p>
+              <div class="bits" data-bits role="img" aria-label="The 256 bits of the fingerprint"></div>
+              <p class="hex hex--hash" data-hex><span class="hex__half">d8125d715a1f87012093af8dfd389e1d</span><span class="hex__half">96d9c68ab58bf024a7a8d9e73056724b</span></p>
+            </div>
+
+            <div class="stage__actions hash__live">
+              <button class="btn btn--primary" type="button" autocomplete="off" data-flip disabled>Flip one bit</button>
+              <button class="btn btn--quiet" type="button" data-undo aria-disabled="true">Undo flip</button>
+            </div>
+
+            <p class="stage__say stage__say--hold" data-say>Same text in, same fingerprint out.</p>
+            <p class="vh" data-live aria-live="polite"></p>
+
+            <noscript><p class="noscript">With JavaScript on, you can type your own text here and hash it in your browser.</p></noscript>
+          </div>
+
+          <div class="prose">
+            <p>
+              The tool is a hash function. Bitcoin's is called <span class="nowrap">SHA-256</span>. It
+              always gives 256 bits, each a 0 or a 1: a clear tile or a lit one. The digits and letters
+              under the tiles are the same 256 bits, written shorter (hex). A byte is 8 bits.
+            </p>
+            <ul>
+              <li>
+                <strong>Same in, same out.</strong> Anyone can hash the same data and check that they
+                get the same fingerprint.
+              </li>
+              <li>
+                <strong>One bit changes about half.</strong> The smallest edit gives a fingerprint
+                that looks unrelated to the old one.
+              </li>
+              <li>
+                <strong>No known way back.</strong> Nobody has shown a practical way to work from
+                a fingerprint to an input that makes it.
+              </li>
+            </ul>
+            <p>
+              To get a hash that starts with a run of zeros, like block&nbsp;0's, the only known way is to
+              try inputs until one fits. That trying is the work in proof of work, and those who do it
+              are called miners. So what does a miner hash?
+            </p>
+          </div>
+
+          <details class="sources">
+            <summary>Numbers and sources</summary>
+            <div class="sources__body">
+              <ul>
+                <li>
+                  SHA-256 is defined in FIPS 180-4, the Secure Hash Standard, published by NIST. The
+                  document was not re-read for this page. This page's SHA-256 is tested against the
+                  standard's published examples and against Node's own implementation.
+                </li>
+                <li>
+                  Your browser has its own SHA-256. The page asks it to check every fingerprint shown
+                  here, and says so if the two ever disagree.
+                </li>
+                <li>
+                  Hex writes four bits as one digit, 0 to 9 and then a to f, so 256 bits take 64
+                  digits.
+                </li>
+                <li>
+                  "About half" is what to expect if each of the 256 bits has an even chance of
+                  changing: 128 on average, and between 112 and 144 about 96% of the time.
+                </li>
+                <li>
+                  Each press flips one bit of the text you typed, never of the last flip. The box keeps
+                  your own text. A character is stored as one or more bytes, and the page picks a bit
+                  that turns one readable character into another when there is one. The eight tiles
+                  under the box are the byte it is in, and the outlined one is the bit that changed. In
+                  the fingerprint, a tile that stayed the same shrinks to a dot.
+                </li>
+                <li>
+                  A hash does not encrypt anything. There is no key, and nothing to unlock.
+                </li>
+              </ul>
+            </div>
+          </details>
+        </section>

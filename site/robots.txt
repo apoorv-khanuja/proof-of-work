@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://pow.orangepillnomad.com/sitemap.xml

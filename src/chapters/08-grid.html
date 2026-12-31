@@ -1,0 +1,234 @@
+        <section class="chapter" id="grid" aria-labelledby="grid-title">
+          <header class="chapter__head">
+            <p class="chapter__num">Chapter 8</p>
+            <h2 class="chapter__title" id="grid-title">The control&nbsp;room</h2>
+            <p class="chapter__lede">
+              Most customers need power at a set time and place. A miner can sit almost anywhere with
+              power and a network link, and can switch off quickly.
+            </p>
+          </header>
+
+          <div class="prose">
+            <p>
+              Run a small town's power for two weeks. You control the miners. The first three days
+              are yours.
+            </p>
+          </div>
+
+          <div class="stage grid" data-lab="grid" data-seed="133298" tabindex="-1">
+            <p class="stage__stamp"><span class="chip">Illustrative</span> <span class="grid__made">A made-up grid</span> <span class="grid__read" data-sats-stamp></span> <span class="grid__where" data-where>1 of 3 · Your shift</span></p>
+            <noscript><p class="noscript">This part is a small game and needs JavaScript. You switch a shed of miners on and off, and see what it does to a town's power. The text below says what it shows.</p></noscript>
+            <p class="vh" aria-live="polite" data-announce></p>
+
+            <div class="grid__live">
+              <div class="grid__act grid__act--shift is-on" data-act="shift">
+                <div class="grid__head is-goal" data-head>
+                  <p class="stage__say grid__say" data-say aria-live="polite" tabindex="-1">Switch the miners on when power goes to <span class="grid__source grid__source--waste">waste</span>. Switch them off before the town runs short.</p>
+                  <div class="grid__score" data-score>
+                    <dl class="grid__totals">
+                      <div class="stat"><dt data-sats-label>Miners earned</dt><dd data-sats>0 <span class="stat__unit">sats</span></dd></div>
+                      <div class="stat" data-short-stat><dt>Town short</dt><dd data-short>0 <span class="stat__unit">hours</span></dd></div>
+                    </dl>
+                  </div>
+                </div>
+                <div class="chart grid__chart"><canvas data-canvas role="img" aria-label="The grid over time: wind, sun and gas power against what the town needs."></canvas></div>
+                <div class="grid__desk">
+                  <button class="grid__switch" type="button" role="switch" aria-checked="false" aria-label="Miners" data-switch hidden>
+                    <span class="grid__track" aria-hidden="true"><span class="grid__thumb"></span></span>
+                    <span class="grid__switch-label" data-switch-label>Miners off</span>
+                  </button>
+                  <div class="stage__actions">
+                    <button class="btn btn--primary" type="button" data-play>Start</button>
+                    <button class="btn btn--primary" type="button" data-ahead hidden>Step ahead</button>
+                    <button class="btn" type="button" data-skip hidden>Skip to the end</button>
+                    <button class="btn" type="button" data-weather hidden>New weather</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid__act grid__act--rule" data-act="rule" inert>
+                <p class="stage__say stage__say--hold grid__say" data-outcome aria-live="polite" tabindex="-1">Your shift is over.</p>
+                <div class="grid__board">
+                  <div class="grid__yours">
+                    <p class="grid__days" id="grid-yours">Days 1 to 3 <span class="grid__bill">earned before the power bill</span></p>
+                    <ul aria-labelledby="grid-yours">
+                      <li class="grid__row" data-run="you">
+                        <span class="grid__line">
+                          <span class="grid__name">You <span class="grid__town" data-town hidden>Town short</span></span>
+                          <span class="grid__earned" data-earned>0</span>
+                        </span>
+                        <span class="grid__bar" aria-hidden="true"><span class="grid__fill" data-fill><i data-part="spare"></i><i data-part="gas"></i><i data-part="town"></i></span></span>
+                      </li>
+                      <li class="grid__row" data-run="same">
+                        <span class="grid__line">
+                          <span class="grid__name"><span class="grid__source grid__source--spare">Spare</span> only</span>
+                          <span class="grid__earned" data-earned>0</span>
+                        </span>
+                        <span class="grid__bar" aria-hidden="true"><span class="grid__fill" data-fill><i data-part="spare"></i><i data-part="gas"></i><i data-part="town"></i></span></span>
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="grid__pick">
+                    <div class="field" role="radiogroup" aria-labelledby="grid-rules" data-rules>
+                      <span class="field__label" id="grid-rules">Days 4 to 14: pick a rule</span>
+                      <div class="seg seg--fill">
+                        <label><input type="radio" name="grid-rule" value="spare" /> Spare only</label>
+                        <label><input type="radio" name="grid-rule" value="gas" /> Also on gas</label>
+                        <label><input type="radio" name="grid-rule" value="always" /> Never stop</label>
+                      </div>
+                    </div>
+                    <div class="grid__row is-off" data-run="rule">
+                      <span class="grid__line">
+                        <span class="grid__days" data-rest>Days 4 to 14</span>
+                        <span class="grid__name"><span data-rule-name>Spare only</span></span>
+                        <span class="grid__town" data-town hidden>Town short</span>
+                        <span class="grid__earned" data-earned></span>
+                      </span>
+                      <span class="grid__bar" aria-hidden="true"><span class="grid__fill" data-fill><i data-part="spare"></i><i data-part="gas"></i><i data-part="town"></i></span></span>
+                    </div>
+                  </div>
+                </div>
+                <div class="stage__actions">
+                  <button class="btn btn--primary" type="button" aria-disabled="true" data-next>Next: the fault</button>
+                  <button class="btn" type="button" data-again>Play again</button>
+                </div>
+              </div>
+
+              <div class="grid__act grid__act--fault" data-act="fault" inert>
+                <p class="stage__say stage__say--hold grid__say" data-fault-say aria-live="polite" tabindex="-1">If a wind farm fails, the grid's frequency (60 beats a second) falls. Can miners stop in time?</p>
+                <div class="chart grid__chart"><canvas data-trace role="img" aria-label="The grid's frequency before the fault."></canvas></div>
+                <div class="grid__side">
+                  <div class="slider">
+                    <div class="slider__head">
+                      <label for="grid-delay">Miners switch off after</label>
+                      <span class="slider__value" data-delay-label>seconds</span>
+                    </div>
+                    <div class="grid__rail">
+                      <input id="grid-delay" type="range" min="0.1" max="1" step="0.05" data-delay />
+                      <div class="grid__ticks"><span class="grid__tick is-off" data-tipping>Too late</span></div>
+                    </div>
+                  </div>
+                  <div class="stage__actions">
+                    <button class="btn btn--primary" type="button" data-trip>Knock out a wind farm</button>
+                    <button class="btn btn--primary" type="button" data-finish hidden>What this shows</button>
+                    <button class="btn" type="button" data-back>Back</button>
+                    <button class="btn" type="button" data-restart hidden>Play again</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="prose grid__takeaway" data-takeaway tabindex="-1">
+            <p class="grid__invite">Play the three steps, then see what this grid showed.</p>
+            <p class="grid__lesson">
+              Miners make no power. <span data-spare-lesson>Told to run only on spare power, they
+              used power that would have been wasted.</span> <span data-gas-lesson>Allowed to run on
+              gas too, they earned 72 million sats a day in the game's first weather, against 7
+              million on spare power alone, before the power bill, and burned 29% more gas.</span>
+              <span data-never-stopped>Never told to stop, they also left the town short.</span> In
+              the fault, stopping in time kept the town's power on, and stopping late did not.
+            </p>
+            <p class="stage__note">
+              The grid is made up. No power bill or equipment cost is counted. A battery or a more
+              flexible plant would compete for the same spare power.
+            </p>
+            <p>So what does all that power buy?</p>
+          </div>
+
+          <details class="sources" id="grid-sources">
+            <summary>Numbers and sources</summary>
+            <div class="sources__body">
+              <p>
+                The grid is made up. It is simple and illustrative: standard equations, with settings
+                chosen by judgement and not measured on a real system. The full model is written
+                down in this project's open source repository, in docs/grid-model.md.
+              </p>
+              <ul data-facts></ul>
+              <div class="grid__detail" data-detail hidden>
+                <p>What is behind each bar, in megawatt-hours (MWh). One MWh is what a 1 MW load uses in an hour. Everything in this table is a total for the days named, not for one day.</p>
+                <table class="grid__table" data-table>
+                  <caption class="vh">Your three days, and each rule in days 4 to 14</caption>
+                  <thead>
+                    <tr><th scope="col">Run</th><th scope="col">Spare used, MWh</th><th scope="col">Extra gas, MWh</th><th scope="col">Town short, MWh</th><th scope="col">Million sats</th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <ul>
+                <li>
+                  Each block counts as exactly ten minutes. Real blocks arrive at random. The forecast to
+                  the right of the upright line is perfect, because it is the model's own weather. It is drawn as if
+                  you leave the switch where it is.
+                </li>
+                <li>
+                  When supply runs out, the model serves the miners in full and the town goes short.
+                  That is the worst case, and a choice of this game. A real operator would disconnect
+                  the miners first. "Town short" on the stage counts every block in which any of its
+                  demand goes unmet. In this game nothing disconnects the miners but you.
+                </li>
+                <li>
+                  Each bar is as long as the sats earned in a day, on average, so three days and eleven
+                  can be compared. All the bars share one scale: a full bar is the rule that earns most in
+                  this weather. Each is split by where the miners' power came from: power that would have
+                  been wasted, extra gas, and power the town went without. Each part is found by comparing
+                  the run with the same weather and no miners.
+                </li>
+                <li>
+                  A rule's bar covers days 4 to 14 only, as if the miners had been off until then, so your
+                  own three days change nothing in it.
+                </li>
+                <li data-never-stop>
+                  No rule wastes less than never stopping. It costs gas and, in most weathers, shortages.
+                </li>
+                <li data-chosen>
+                  The weather is picked, not typical. In each of your three days at least
+                  <span class="nowrap" data-half>10 MW</span> goes to waste for 2 hours or more, all that the
+                  miners could use for half an hour or more, and
+                  the town would run short for half an hour or more if the miners never stopped.
+                </li>
+                <li>
+                  Some power is wasted because the gas plant cannot turn down any further, so its power
+                  pushes wind and sun aside. In the picture, wasted power is striped.
+                </li>
+                <li>
+                  No power cost and no equipment cost is modelled, so sats earned is not profit. Also left
+                  out: power lines, batteries, neighbouring grids, reserves and forecast errors. Miners who
+                  earn more than gas power costs would, if run for profit, run on gas.
+                </li>
+                <li>
+                  <span class="stage__stamp"><span class="chip" data-chip>Snapshot</span> <span data-rate>Miners earn 153 sats per kWh at block 982,078's difficulty.</span></span>
+                  This uses chapter 7's formula: the block subsidy, without fees, for a machine that uses
+                  13.5 J/TH. That is the Antminer S21 XP listed there. It is held fixed for the whole period.
+                </li>
+                <li>
+                  The fault treats the whole grid as one spinning mass, solved in small time steps. The
+                  time axis is squeezed towards the right, because the first seconds decide the outcome.
+                </li>
+                <li>
+                  The fault's result is sensitive. With slower miners or a bigger fault, part of the town
+                  is cut off anyway. On a grid that starts cutting at a much lower frequency, nobody may
+                  be cut off either way.
+                </li>
+                <li>
+                  Few gas turbines run at this moment. Much of the spinning mass comes from synchronous
+                  condensers: generators with no engine behind them, kept turning by the grid. Without
+                  them the miners' response only just works.
+                </li>
+                <li>
+                  Miners who switch off too late add their drop to the cut already made, and the frequency
+                  climbs above normal. The model has nothing that trips plant when frequency is high.
+                </li>
+                <li>
+                  The fault is placed in an hour when miners on spare power would be running. If they are
+                  already off, there is nothing to switch off. A battery, or any other load that can
+                  stop this fast, could do the same job.
+                </li>
+                <li>
+                  Miners who stay on leave the town as badly off as a grid with no miners at all. In this
+                  model the two give the same trace.
+                </li>
+              </ul>
+            </div>
+          </details>
+        </section>

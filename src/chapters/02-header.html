@@ -1,0 +1,136 @@
+        <section class="chapter" id="header" aria-labelledby="header-title">
+          <header class="chapter__head">
+            <p class="chapter__num">Chapter 2</p>
+            <h2 class="chapter__title" id="header-title">Eighty bytes</h2>
+            <p class="chapter__lede">
+              A block is a bundle of payments. It is named by the hash of an <span class="nowrap">80-byte</span>
+              summary, the header.
+            </p>
+          </header>
+
+          <div class="stage stage--narrow" data-lab="header">
+            <p class="stage__stamp stage__stamp--hold" aria-live="polite">
+              <span class="chip" data-chip hidden></span>
+              <span><span data-stamp>Block&nbsp;0 · 3 Jan 2009</span><span class="header__live" data-hint aria-hidden="true"> · Tap any field</span></span>
+            </p>
+
+            <fieldset class="seg header__blocks header__live" data-blocks disabled>
+              <legend class="vh">Which block</legend>
+              <label><input type="radio" name="header-block" value="genesis" checked data-block />Block&nbsp;0</label>
+              <label><input type="radio" name="header-block" value="latest" data-block />Latest block</label>
+            </fieldset>
+
+            <fieldset class="header__map" data-map disabled>
+              <legend class="vh">The 80 bytes of the header, in six fields</legend>
+              <label class="header__field">
+                <span class="header__run"><input type="radio" name="header-field" value="version" aria-label="Version" data-field /><span class="header__name">Version</span><span class="header__bytes" aria-hidden="true">01 00 00 00</span></span>
+              </label>
+              <label class="header__field">
+                <span class="header__run header__run--12"><input type="radio" name="header-field" value="prevHash" aria-label="Previous block hash" data-field /><span class="header__name">Previous block hash</span><span class="header__bytes" aria-hidden="true">00 00 00 00 00 00 00 00 00 00 00 00</span></span>
+                <span class="header__run header__run--16"><span class="header__bytes" aria-hidden="true">00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00</span></span>
+                <span class="header__run"><span class="header__bytes" aria-hidden="true">00 00 00 00</span></span>
+              </label>
+              <label class="header__field">
+                <span class="header__run header__run--12"><input type="radio" name="header-field" value="merkleRoot" aria-label="Merkle root" data-field /><span class="header__name">Merkle root</span><span class="header__bytes" aria-hidden="true">3b a3 ed fd 7a 7b 12 b2 7a c7 2c 3e</span></span>
+                <span class="header__run header__run--16"><span class="header__bytes" aria-hidden="true">67 76 8f 61 7f c8 1b c3 88 8a 51 32 3a 9f b8 aa</span></span>
+                <span class="header__run"><span class="header__bytes" aria-hidden="true">4b 1e 5e 4a</span></span>
+              </label>
+              <label class="header__field">
+                <span class="header__run"><input type="radio" name="header-field" value="time" aria-label="Time" data-field /><span class="header__name">Time</span><span class="header__bytes" aria-hidden="true">29 ab 5f 49</span></span>
+              </label>
+              <label class="header__field">
+                <span class="header__run"><input type="radio" name="header-field" value="bits" aria-label="Bits" data-field /><span class="header__name">Bits</span><span class="header__bytes" aria-hidden="true">ff ff 00 1d</span></span>
+              </label>
+              <label class="header__field">
+                <span class="header__run"><input type="radio" name="header-field" value="nonce" aria-label="Nonce" checked data-field /><span class="header__name">Nonce</span><span class="header__bytes" aria-hidden="true">1d ac 2b 7c</span></span>
+              </label>
+            </fieldset>
+
+            <div class="bits" data-bits></div>
+
+            <div class="stage__actions header__live">
+              <button class="btn btn--primary" type="button" data-up disabled>Nonce + 1</button>
+              <button class="btn btn--quiet" type="button" data-reset aria-disabled="true">Reset nonce</button>
+            </div>
+
+            <p class="stage__say stage__say--hold" data-say aria-live="polite">
+              Nonce 2,083,236,893: the hash starts with 43&nbsp;zero&nbsp;bits. This is block&nbsp;0.
+            </p>
+            <noscript>
+              <p class="noscript">
+                The hash is <span class="mono header__plain">000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f</span>.
+                With JavaScript on, you can open each field and change the nonce here.
+              </p>
+            </noscript>
+          </div>
+
+          <div class="prose">
+            <p>
+              This is the header of block&nbsp;0, the first block. Bitcoin hashes it twice:
+              <span class="nowrap">SHA-256</span>, then <span class="nowrap">SHA-256</span> of that.
+            </p>
+            <p>
+              Bitcoin writes the numbers in a header back to front, byte by byte: version 1 is
+              <span class="mono nowrap">01 00 00 00</span>.
+            </p>
+            <p>
+              The nonce says nothing about the block. Miners, who make the blocks, change it over and
+              over until the hash is small enough. Change it by one and the run of zeros is
+              gone. How small is small enough?
+            </p>
+          </div>
+
+          <details class="sources">
+            <summary>Numbers and sources</summary>
+            <div class="sources__body">
+              <ul>
+                <li>
+                  Block&nbsp;0's version, time, bits, nonce, merkle root and hash are written into Bitcoin
+                  Core, in
+                  <a href="https://github.com/bitcoin/bitcoin/blob/master/src/kernel/chainparams.cpp">src/kernel/chainparams.cpp</a>,
+                  read 29 Dec 2026.
+                </li>
+                <li>
+                  Your browser computes the hash shown here from the 80 bytes, and counts its zero
+                  bits.
+                </li>
+                <li>
+                  Hashes are stored back to front too. The tiles show the hash with its bytes reversed, the way block explorers print it. That
+                  puts the zeros at the front.
+                </li>
+                <li>
+                  Bits is the target, written short. The previous block hash links each block to the
+                  one before it. Block&nbsp;0 has none before it, so that field is all zeros.
+                </li>
+                <li>
+                  The time field counts seconds since 1 January 1970. The miner sets it, so it is close
+                  to the real time but not exact.
+                </li>
+                <li>
+                  The nonce is four bytes, so it has 2<sup>32</sup> values, about 4.3 billion. A miner
+                  who runs out changes something else in the header, such as spare bits in the version,
+                  the time or the merkle root, and starts again.
+                </li>
+                <li>
+                  In today's blocks, Bitcoin Core counts five bits of the version as signals for new
+                  rules, in
+                  <a href="https://github.com/bitcoin/bitcoin/blob/master/src/versionbits.h">src/versionbits.h</a>,
+                  read 29 Dec 2026.
+                  <a href="https://github.com/bitcoin/bips/blob/master/bip-0323.mediawiki">BIP 323</a>
+                  is a draft that would leave 24 others for miners to change freely, read 29 Dec 2026.
+                </li>
+                <li>
+                  The latest block comes from mempool.space. Your browser hashes its header again and
+                  checks it against the target in its own bits. That it is the newest
+                  block, and its height, are mempool.space's word. It is marked "Live" only if its time is
+                  no more than 24 hours behind your device's clock and no more than 2 hours ahead of it.
+                </li>
+                <li>
+                  If mempool.space cannot be reached, or its block fails a check, you see a saved block
+                  marked "Snapshot", its header checked the same way. It comes from the AWS Public Blockchain Data set, read 29
+                  Dec 2026.
+                </li>
+              </ul>
+            </div>
+          </details>
+        </section>

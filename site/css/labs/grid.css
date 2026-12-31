@@ -1,0 +1,977 @@
+/* Styles that belong only to the "grid" lab. Shared parts live in ../ui.css. */
+
+.grid {
+  /* The stage is as tall as the screen allows, so one screen holds the whole step. The picture
+     takes what the words and the controls leave. */
+  --land: var(--s-2); /* the gap under the top bar when the stage is scrolled to */
+  --most: 46rem;
+  --pad-y: var(--pad-stage);
+  --step-gap: var(--s-3);
+  --spare: calc(100svh - var(--bar-h) - 2 * var(--land) - 2px);
+  --switch-h: 3.5rem;
+  --read-h: calc(1.3 * var(--fs-chip)); /* the line that says at which block the sats were read */
+  --part-spare: var(--cool);
+  --part-gas: var(--edge);
+  --part-town: var(--danger);
+  container-type: inline-size;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--step-gap);
+  min-height: min(var(--spare), var(--most));
+  padding-block: var(--pad-y);
+  scroll-margin-top: calc(var(--land) - var(--s-5)); /* html already leaves the bar and --s-5 */
+}
+
+.grid:focus,
+.grid__say:focus,
+[data-takeaway]:focus {
+  outline: none;
+}
+
+/* The room is held from the first moment, so a link to the ending lands on it. What cannot work
+   yet is not shown, and without scripts it takes no room at all. */
+
+.grid:not([data-lab-state="ready"]) :is(.grid__live, .grid__where) {
+  visibility: hidden;
+}
+
+.grid[data-lab-state="failed"] :is(.grid__live, .grid__where) {
+  display: none;
+}
+
+.grid[data-lab-state="failed"] {
+  min-height: 0;
+}
+
+@media (scripting: none) {
+  .grid {
+    min-height: 0;
+  }
+
+  .grid .grid__live,
+  .grid .grid__where {
+    display: none;
+  }
+}
+
+.grid .is-off {
+  visibility: hidden;
+}
+
+/* What the grid showed waits until the reader has played, so it gives no answer away. main.js gives
+   the stage its role, so without scripts, or if the stage did not load, the words are simply there.
+   On paper they always are. */
+.grid__invite {
+  display: none;
+}
+
+@media screen {
+  .grid[role]:not([data-lab-state="failed"]) ~ .grid__takeaway:not(.is-told) .grid__invite {
+    display: block;
+  }
+
+  .grid[role]:not([data-lab-state="failed"]) ~ .grid__takeaway:not(.is-told) .grid__lesson {
+    display: none;
+  }
+}
+
+/* The end of the top line: which step this is, or the time of day while the days run. */
+.grid__where {
+  margin-left: auto;
+  color: var(--ink);
+  font-weight: var(--w-strong);
+}
+
+/* At which block the income was read, wherever the stage shows sats. On a phone it is a line of its
+   own under the stamp. Before the start the goal gives up that much room, so the picture under it
+   never moves. */
+.grid__read {
+  order: 1;
+  flex-basis: 100%;
+  font-size: var(--fs-chip);
+  line-height: 1.3;
+}
+
+.grid__read:empty {
+  display: none;
+}
+
+.grid__head.is-goal {
+  padding-bottom: calc(var(--read-h) + var(--s-1));
+}
+
+@container (min-width: 40rem) {
+  .grid__read {
+    order: 0;
+    flex-basis: auto;
+    margin-left: var(--s-2);
+  }
+
+  .grid__head.is-goal {
+    padding-bottom: 0;
+  }
+}
+
+/* All three steps share one cell, so the stage is always as tall as the tallest. */
+
+.grid__live {
+  display: grid;
+  min-width: 0;
+}
+
+.grid__act {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--step-gap);
+  min-width: 0;
+  visibility: hidden;
+}
+
+/* An act that is not on show keeps its parts hidden too. */
+.grid__act.is-on {
+  visibility: inherit;
+}
+
+.grid__say {
+  --lines: 3;
+  text-wrap: pretty;
+}
+
+/* A figure stays in one piece unless it is wider than the stage. */
+.grid__say .nowrap {
+  display: inline-block;
+  max-width: 100%;
+  white-space: normal;
+}
+
+.grid__say.is-short {
+  color: var(--danger);
+}
+
+/* The sentence is the legend: where it names what the miners run on, the word carries the colour
+   the picture and the bars use for it. Power that goes to waste is striped, as it is drawn. */
+.grid__source {
+  white-space: nowrap;
+}
+
+.grid__source::before {
+  content: "";
+  display: inline-block;
+  width: 0.68em;
+  height: 0.68em;
+  margin-right: 0.28em;
+  border-radius: 3px;
+  background: var(--key);
+}
+
+.grid__source--spare {
+  --key: var(--part-spare);
+}
+
+.grid__source--gas {
+  --key: var(--part-gas);
+}
+
+.grid__source--waste {
+  --key: repeating-linear-gradient(45deg, var(--part-spare) 0 1.5px, transparent 1.5px 4.5px);
+}
+
+.grid__source--waste::before {
+  box-shadow: inset 0 0 0 1px var(--part-spare);
+}
+
+.grid__act--rule > .grid__say {
+  --lines: 4;
+}
+
+.grid__chart {
+  flex: 1;
+  aspect-ratio: auto;
+  min-height: 9rem;
+}
+
+/* The shift. Before the start the goal has the head to itself. Then the score takes its lower
+   half. The head's height is set, so the picture under it stays where it is. */
+
+.grid__head {
+  --lines: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: calc(var(--lines) * 1.4 * var(--fs-say)) auto;
+  gap: var(--s-2);
+}
+
+.grid__head.is-goal .grid__say {
+  grid-area: 1 / 1 / 3 / 2;
+}
+
+.grid__score {
+  grid-area: 2 / 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-2);
+}
+
+.grid__head.is-goal .grid__score {
+  visibility: hidden;
+}
+
+.grid__totals {
+  display: flex;
+  justify-content: space-between;
+  gap: 0 var(--s-3);
+  margin: 0;
+}
+
+.grid__totals dt,
+.grid__totals dd {
+  white-space: nowrap;
+}
+
+.grid__totals .stat + .stat {
+  text-align: right;
+}
+
+.grid .stat__unit {
+  margin-left: 0;
+}
+
+.grid__totals .is-short dd,
+.grid__totals .is-short .stat__unit {
+  color: var(--danger);
+}
+
+/* A bar is as long as the sats earned in a day, on one scale for the whole stage. Its parts share
+   that length and say what the miners ran on. The line between two parts is inside them, so it
+   never makes a bar longer. */
+
+.grid__bar {
+  display: grid;
+  height: 1rem;
+  border-radius: 6px;
+  background: var(--bit-off);
+  overflow: hidden;
+}
+
+.grid__fill {
+  display: flex;
+  width: calc(var(--length, 0) * 100%);
+  height: 100%;
+  overflow: hidden;
+  transition: width var(--move) var(--ease);
+}
+
+.grid__fill i {
+  flex: var(--part, 0) 1 0;
+  box-sizing: border-box;
+  min-width: 5px; /* a small part still shows, and the others make room for it */
+}
+
+.grid__fill i.is-none {
+  display: none;
+}
+
+.grid__fill i:not(.is-none) ~ i {
+  border-left: 2px solid var(--stage-bg);
+}
+
+.grid__fill [data-part="spare"] {
+  background: var(--part-spare);
+}
+
+.grid__fill [data-part="gas"] {
+  background: var(--part-gas);
+}
+
+.grid__fill [data-part="town"] {
+  background: var(--part-town);
+}
+
+/* The switch. */
+
+.grid__desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-2);
+  /* The switch and one row of buttons, from the first moment, so the picture keeps its height. */
+  min-height: calc(var(--switch-h) + var(--s-2) + var(--tap));
+  align-content: center;
+}
+
+.grid__switch {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  width: 100%;
+  min-height: var(--switch-h);
+  padding: var(--s-1) var(--s-3);
+  border: 0;
+  border-radius: var(--radius-l);
+  background: var(--hover);
+  text-align: left;
+  transition: background var(--move);
+}
+
+.grid__switch[hidden] {
+  display: none;
+}
+
+.grid__switch[aria-checked="true"] {
+  background: var(--accent-wash);
+}
+
+.grid__switch:focus-visible {
+  border-radius: var(--radius-l);
+}
+
+/* The edge of the track and of the thumb carry the switch, as they do on a slider. */
+.grid__track {
+  flex: none;
+  box-sizing: border-box;
+  width: 4.75rem;
+  height: 2.75rem;
+  padding: 0.1875rem;
+  border: 2px solid var(--control);
+  border-radius: var(--radius-pill);
+  background: var(--stage-bg);
+  transition: background var(--move);
+}
+
+.grid__thumb {
+  display: block;
+  box-sizing: border-box;
+  width: 2.125rem;
+  height: 2.125rem;
+  border: 2px solid var(--thumb-edge);
+  border-radius: 50%;
+  background: var(--thumb-bg);
+  box-shadow: var(--shadow-small);
+  transition: transform var(--move) var(--ease-snap);
+}
+
+.grid__switch[aria-checked="true"] .grid__track {
+  border-color: var(--accent-text);
+  background: var(--accent-gradient);
+}
+
+.grid__switch[aria-checked="true"] .grid__thumb {
+  border-color: var(--accent-text);
+  transform: translateX(2rem);
+}
+
+.grid__switch-label {
+  font-size: var(--fs-h3);
+  font-weight: var(--w-strong);
+  line-height: var(--leading-snug);
+}
+
+/* The rule. Two groups of rows, each under the days it covers: the reader's days, then one choice
+   and what it does. One stack at every width, so all the bars start at the same edge and can be
+   compared. What height is left stays under the last row. */
+
+.grid__board {
+  /* On a taller screen the groups stand further apart. */
+  --row-gap: clamp(var(--s-2), (100svh - 36rem) * 0.06, var(--s-4));
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(var(--s-3), (100svh - 36rem) * 0.12, var(--s-6));
+  min-width: 0;
+}
+
+.grid__yours,
+.grid__yours ul,
+.grid__pick {
+  display: grid;
+  gap: var(--row-gap);
+  min-width: 0;
+}
+
+.grid__yours {
+  gap: var(--s-1);
+}
+
+.grid__yours ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grid__row {
+  display: grid;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.grid__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--s-2);
+}
+
+/* Which days a row or a group is about. */
+.grid__days {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: var(--fs-hint);
+  font-weight: var(--w-label);
+  line-height: var(--leading-snug);
+}
+
+/* A heading, as the one of the rules below: two bars can have one name, and their days part them. */
+.grid__yours > .grid__days {
+  color: var(--ink);
+}
+
+/* What no figure on this step counts. */
+.grid__bill {
+  float: right;
+  color: var(--muted);
+  font-weight: var(--w-body);
+}
+
+/* The rule's row has a line more: its days, and there is room for "Town short" beside them. */
+.grid__pick .grid__line {
+  display: grid;
+  grid-template: "days town" auto "name earned" auto / auto 1fr;
+}
+
+@container (min-width: 40rem) {
+  .grid__pick .grid__line {
+    grid-template: "days days days" auto "name town earned" auto / auto auto 1fr;
+  }
+}
+
+.grid__pick .grid__days {
+  grid-area: days;
+}
+
+.grid__pick .grid__town {
+  grid-area: town;
+  line-height: var(--leading-snug);
+}
+
+.grid__pick .grid__name {
+  grid-area: name;
+}
+
+.grid__pick .grid__earned {
+  grid-area: earned;
+}
+
+.grid__name {
+  font-size: var(--fs-small);
+  font-weight: var(--w-label);
+}
+
+.grid__earned {
+  margin-left: auto;
+  font-family: var(--font-display);
+  font-size: var(--fs-figure-small);
+  font-weight: var(--w-display);
+  letter-spacing: var(--track-display);
+  line-height: 1.2;
+  min-height: 1lh; /* before a rule is picked */
+  white-space: nowrap;
+}
+
+.grid__earned .stat__unit {
+  font-size: var(--fs-chip); /* the name, "Town short" and the figure share one line on a phone */
+}
+
+.grid__town {
+  color: var(--danger);
+  font-size: var(--fs-hint);
+  font-weight: var(--w-label);
+  white-space: nowrap;
+}
+
+.grid__town::before {
+  content: "\25b2\00a0";
+  content: "\25b2\00a0" / "";
+}
+
+/* The fault. */
+
+.grid__side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-2);
+}
+
+.grid__side .slider {
+  gap: 0;
+}
+
+/* Under the track there is a line for the mark's words, clear of the ring around the thumb. */
+.grid__rail {
+  position: relative;
+  padding-bottom: 1.25rem;
+}
+
+.grid__rail input {
+  position: relative;
+  z-index: 1;
+  display: block;
+}
+
+.grid__ticks {
+  position: absolute;
+  inset: 0 calc(var(--thumb) / 2);
+  pointer-events: none;
+}
+
+/* The mark's words end at it, so there is room for them on the left at any size. */
+.grid__tick {
+  position: absolute;
+  top: calc(var(--tap) + 1px);
+  right: calc((1 - var(--at, 0)) * 100%);
+  max-width: calc(var(--at, 0) * 100% + var(--thumb) / 2);
+  padding-right: 0.4em;
+  border-right: 2px solid var(--danger);
+  color: var(--danger);
+  font-size: var(--fs-hint);
+  font-weight: var(--w-label);
+  line-height: 1.5;
+  text-align: right;
+}
+
+.grid__tick::before {
+  content: "";
+  position: absolute;
+  right: -2px;
+  bottom: 100%;
+  width: 2px;
+  height: calc((var(--tap) - var(--track)) / 2); /* up to the track */
+  background: var(--danger);
+}
+
+/* Where the system's own colours replace ours: an edge on every bar and on the switch, and three
+   fills that differ. */
+@media (forced-colors: active) {
+  .grid {
+    --part-spare: Highlight;
+    --part-gas: GrayText;
+    --part-town: CanvasText;
+  }
+
+  .grid__bar {
+    border: 1px solid;
+  }
+
+  .grid__bar i,
+  .grid__source::before {
+    forced-color-adjust: none;
+  }
+
+  .grid__track,
+  .grid__thumb {
+    border-color: ButtonText;
+  }
+
+  .grid__thumb {
+    background: ButtonText;
+  }
+
+  .grid__switch[aria-checked="true"] .grid__track {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+  }
+
+  .grid__switch[aria-checked="true"] .grid__thumb {
+    border-color: HighlightText;
+    background: HighlightText;
+  }
+
+  .grid__switch {
+    border: 1px solid;
+  }
+}
+
+/* The full comparison, in "Numbers and sources". */
+
+.grid__detail > .grid__table {
+  margin-top: var(--s-3);
+}
+
+.grid__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-hint);
+  font-variant-numeric: tabular-nums;
+}
+
+.grid__table th,
+.grid__table td {
+  padding: var(--s-2) 0 var(--s-2) var(--s-2);
+  border-top: 1px solid var(--hair);
+  text-align: right;
+  vertical-align: bottom;
+  font-weight: var(--w-body);
+}
+
+.grid__table thead th {
+  border-top: 0;
+  color: var(--muted);
+  line-height: var(--leading-snug);
+}
+
+/* Numbers, "Run" and "Million" stay whole. The other headings may break, so that very large text still fits. */
+.grid__table td,
+.grid__table thead :is(th:first-child, th:last-child) {
+  overflow-wrap: normal;
+}
+
+.grid__table th:first-child {
+  padding-left: 0;
+  text-align: left;
+  font-weight: var(--w-label);
+}
+
+/* Most phones: "Illustrative" says that the grid is made up, so the time of day has the rest of the
+   line at every hour. Being too slow in the fault takes a line more than being in time. */
+@container (max-width: 20rem) {
+  .grid__made {
+    display: none;
+  }
+
+  .grid__act--fault > .grid__say {
+    --lines: 4;
+  }
+}
+
+/* A phone narrower than most: the longer sentences of the shift take a third line. */
+@container (max-width: 19.75rem) {
+  .grid__head {
+    --lines: 3;
+  }
+}
+
+/* A small phone, or large text on any phone. */
+@container (max-width: 18rem) {
+  .grid__say {
+    --lines: 4;
+  }
+
+  .grid__act > .grid__say {
+    --lines: 5;
+  }
+
+  /* The stamp has its line at every step here, so the stage keeps its height. */
+  .grid__read:empty {
+    display: block;
+    min-height: var(--read-h);
+  }
+
+  .grid__head.is-goal {
+    padding-bottom: 0;
+  }
+
+  /* The figure always has a line of its own, however short, so the stage keeps its height. */
+  .grid__yours .grid__name {
+    flex-basis: 100%;
+  }
+
+  /* The mark's words may take two lines. */
+  .grid__rail {
+    padding-bottom: 2.25rem;
+  }
+
+  .grid .btn {
+    padding-inline: var(--s-2);
+  }
+
+  .grid__totals {
+    column-gap: var(--s-2);
+  }
+
+  .grid__totals .stat__unit {
+    font-size: var(--fs-chip);
+  }
+
+  .grid__pick .seg label {
+    font-size: var(--fs-hint);
+  }
+
+  .grid__tick {
+    font-size: var(--fs-chip);
+  }
+}
+
+/* Large text on a small phone. */
+@container (max-width: 14rem) {
+  .grid__act > .grid__say {
+    --lines: 8;
+  }
+
+  .grid__say .nowrap {
+    display: inline;
+  }
+
+  .grid .btn {
+    padding-block: var(--s-2);
+    line-height: 1.2;
+    white-space: normal;
+  }
+
+  /* Every part of the stamp has lines of its own, and so has each figure, however short its words. */
+  .grid__where {
+    flex-basis: 100%;
+  }
+
+  .grid__read,
+  .grid__read:empty {
+    min-height: calc(2 * var(--read-h));
+  }
+
+  /* One thing to a line, and a line kept for "Town short". */
+  .grid__pick .grid__line {
+    grid-template:
+      "days" auto
+      "name" auto
+      "town" calc(1.3 * var(--fs-hint))
+      "earned" auto
+      / minmax(0, 1fr);
+  }
+
+  .grid__bill {
+    display: block;
+    float: none;
+  }
+
+  .grid__head {
+    --lines: 5;
+  }
+
+  .grid__totals {
+    flex-direction: column;
+  }
+
+  .grid__totals .stat + .stat {
+    text-align: left;
+  }
+
+  .grid__rail {
+    padding-bottom: 3.5rem;
+  }
+
+  .grid__switch {
+    gap: var(--s-2);
+    padding-inline: var(--s-2);
+  }
+
+  .grid__switch-label {
+    font-size: var(--fs-small);
+  }
+}
+
+/* With room to the side: words beside the score, buttons beside the control. */
+
+@media (min-width: 48em) {
+  .grid {
+    --step-gap: var(--s-4);
+    --pad-y: var(--s-5);
+    --most: 38rem;
+  }
+
+  .grid__act > .grid__say {
+    --lines: 2;
+  }
+
+  .grid__board {
+    --row-gap: var(--s-4);
+    gap: var(--s-6);
+  }
+
+  .grid__earned .stat__unit {
+    font-size: var(--fs-hint);
+  }
+
+  .grid__desk {
+    min-height: var(--switch-h);
+    grid-template-columns: auto auto;
+    justify-content: start;
+    align-items: center;
+    gap: var(--s-4);
+  }
+
+  .grid__switch {
+    width: 16rem;
+  }
+
+  .grid__side {
+    grid-template-columns: auto minmax(0, 24rem);
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .grid__side .stage__actions {
+    order: -1;
+  }
+}
+
+@media (min-width: 76em) {
+  .grid__act > .grid__say {
+    --lines: 1;
+  }
+}
+
+@media (min-width: 64em) {
+  .grid__head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+    grid-template-rows: minmax(calc(var(--lines) * 1.4 * var(--fs-say)), auto);
+    align-items: start;
+    gap: var(--s-6);
+  }
+
+  .grid__head.is-goal .grid__say {
+    grid-area: 1 / 1;
+  }
+
+  .grid__score {
+    grid-area: 1 / 2;
+  }
+}
+
+/* A phone on its side: the picture on the left, what you can touch on the right. */
+
+@media (max-height: 30em) and (orientation: landscape) {
+  .grid {
+    --land: 0px;
+    --pad-y: var(--s-3);
+    --step-gap: var(--s-2);
+  }
+
+  .grid__act .grid__say {
+    --lines: 1;
+    font-size: var(--fs-small);
+    line-height: 1.4;
+  }
+
+  .grid__act {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    column-gap: var(--s-5);
+  }
+
+  .grid__act > .grid__say {
+    grid-column: 1 / -1;
+  }
+
+  .grid__chart {
+    min-height: 8rem;
+  }
+
+  .grid__head {
+    display: contents;
+  }
+
+  /* The rule has no picture beside it: its rows run the full width, one line each, with the days in
+     a column of their own on the left. */
+  .grid__act--rule {
+    display: flex;
+  }
+
+  .grid__board {
+    --row-gap: var(--s-1);
+    gap: var(--s-2);
+  }
+
+  .grid__yours {
+    position: relative;
+  }
+
+  .grid__yours .grid__days {
+    position: absolute;
+    left: 0;
+    top: 0;
+    line-height: calc(1.2 * var(--fs-figure-small));
+  }
+
+  .grid__bill {
+    display: block;
+    float: none;
+    margin-top: var(--row-gap);
+  }
+
+  .grid__row {
+    grid-template-columns: 11rem 4.75rem 5.25rem minmax(0, 1fr) 11rem;
+    align-items: center;
+    gap: var(--s-3);
+  }
+
+  .grid__row .grid__line {
+    display: contents;
+  }
+
+  .grid__row .grid__days {
+    grid-area: 1 / 1;
+  }
+
+  .grid__row .grid__name {
+    grid-area: 1 / 2 / 2 / 4;
+  }
+
+  .grid__row > .grid__line > .grid__town {
+    grid-area: 1 / 3;
+  }
+
+  .grid__row .grid__bar {
+    grid-area: 1 / 4;
+  }
+
+  .grid__row .grid__earned {
+    grid-area: 1 / 5;
+  }
+
+  .grid__act--shift .grid__say,
+  .grid__head.is-goal .grid__say {
+    grid-area: 1 / 1 / 2 / 3;
+    min-height: 1lh;
+  }
+
+  .grid__score {
+    grid-area: 2 / 2;
+    align-self: start;
+  }
+
+  .grid__act--shift .grid__chart {
+    grid-area: 2 / 1 / 4 / 2;
+  }
+
+  .grid__desk {
+    min-height: calc(var(--switch-h) + var(--s-2) + var(--tap));
+    grid-area: 3 / 2;
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: stretch;
+    gap: var(--s-2);
+  }
+
+  .grid__switch {
+    width: 100%;
+  }
+
+  .grid__desk .btn,
+  .grid__side .btn {
+    flex: 1 1 auto;
+    padding-inline: var(--s-3);
+  }
+
+  .grid__act--fault .grid__chart {
+    grid-area: 2 / 1 / 4 / 2;
+  }
+
+  .grid__side {
+    grid-area: 2 / 2 / 4 / 3;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: space-between;
+  }
+
+  .grid__side .stage__actions {
+    order: 0;
+  }
+}

@@ -1,0 +1,7 @@
+# Keeps the pinned actions in workflows/ current. The project has no other dependencies.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

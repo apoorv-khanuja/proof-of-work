@@ -1,0 +1,454 @@
+/* Page structure: the top bar, the hero, a chapter, the footer. */
+
+.page {
+  width: min(100% - 2 * var(--gutter), var(--page));
+  margin-inline: auto;
+}
+
+/* Top bar */
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: var(--bar-h);
+  background: var(--bar-bg);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border-bottom: 1px solid var(--hair);
+}
+
+.bar__inner {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+
+.bar__home {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: var(--tap);
+  min-height: var(--tap);
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: var(--w-strong);
+  font-size: var(--fs-small);
+  letter-spacing: -0.005em;
+}
+
+.bar__home svg {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 22%;
+  box-shadow: 0 0 0 1px var(--mark-edge); /* in the dark its tile is the colour of the page */
+}
+
+/* One line, always: with large text on a small phone the name is cut short. */
+.bar__home span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toc {
+  flex: none;
+}
+
+.bar__where {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+  color: var(--muted);
+  font-size: var(--fs-hint);
+  font-weight: var(--w-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.bar__progress {
+  position: absolute;
+  inset: auto 0 -1px 0;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+/* Chapter menu */
+
+.toc {
+  position: relative;
+}
+
+.toc > summary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--control-s);
+  padding: 0 var(--s-4);
+  border-radius: var(--radius-pill);
+  background: var(--hover);
+  font-size: var(--fs-hint);
+  font-weight: var(--w-label);
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+.toc > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* The pill looks --control-s tall; the area that takes a tap is the full --tap. */
+.toc > summary::before {
+  content: "";
+  position: absolute;
+  inset: calc((var(--control-s) - var(--tap)) / 2) 0;
+}
+
+.toc > summary::after {
+  content: "";
+  width: 0.4rem;
+  height: 0.4rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-0.12rem) rotate(45deg);
+  transition: transform var(--quick) var(--ease);
+}
+
+.toc[open] > summary::after {
+  transform: translateY(0.08rem) rotate(-135deg);
+}
+
+.toc__list {
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--s-2));
+  width: min(21rem, calc(100vw - 2 * var(--gutter)));
+  max-height: calc(100dvh - var(--bar-h) - 2 * var(--s-3));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--s-2);
+  border-radius: var(--radius-l);
+  background: var(--raised);
+  border: 1px solid var(--stage-edge);
+  box-shadow: var(--shadow-stage);
+}
+
+.toc__list a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--tap);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--radius-s);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: var(--fs-small);
+  font-weight: var(--w-medium);
+  line-height: var(--leading-snug);
+}
+
+@media (hover: hover) {
+  .toc__list a:hover {
+    background: var(--hover);
+  }
+}
+
+/* Where the reader is: a bar and a heavier name. The bar is a border so that it stays when the
+   system's own colours replace ours. */
+.toc__list a[aria-current="true"] {
+  background: var(--hover);
+  font-weight: var(--w-loud);
+}
+
+.toc__list a[aria-current="true"]::before {
+  content: "";
+  position: absolute;
+  inset: var(--s-3) auto var(--s-3) 0;
+  border-left: 3px solid var(--ink);
+  border-radius: var(--radius-pill);
+}
+
+.toc__num {
+  flex: none;
+  width: 1.5rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--w-label);
+}
+
+.toc__list a[aria-current="true"] .toc__num {
+  color: var(--ink);
+}
+
+/* Hero */
+
+.hero {
+  padding-block: clamp(3.5rem, 12vh, 8rem) var(--s-8);
+  text-align: center;
+}
+
+.hero__eyebrow {
+  color: var(--accent-text);
+  font-size: var(--fs-small);
+  font-weight: var(--w-strong);
+}
+
+.hero__title {
+  margin-top: var(--s-4);
+  font-family: var(--font-display);
+  font-weight: var(--w-display);
+  font-size: var(--fs-hero);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--track-display);
+}
+
+.hero__lede {
+  max-width: 34rem;
+  margin: var(--s-5) auto 0;
+  color: var(--ink-2);
+  font-size: var(--fs-lede);
+  line-height: 1.45;
+}
+
+.hero__proof {
+  margin-top: var(--s-7);
+}
+
+/* The one invitation on the first screen: a link with a chevron that points the way. */
+.hero__cue {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--tap);
+  margin-top: var(--s-5);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--radius-m);
+  color: var(--ink);
+  font-size: var(--fs-small);
+  font-weight: var(--w-label);
+  line-height: var(--leading-snug);
+  text-decoration: none;
+}
+
+.hero__cue::after {
+  content: "";
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-0.15rem) rotate(45deg);
+  transition: transform var(--quick) var(--ease);
+}
+
+.hero__cue:hover::after {
+  transform: translateY(0.05rem) rotate(45deg);
+}
+
+/* Chapter. Space parts one from the next. The only line is the one over its sources. */
+
+.chapter {
+  padding-block: var(--s-8);
+}
+
+.chapter__head {
+  max-width: 44rem;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.chapter__num {
+  color: var(--accent-text);
+  font-size: var(--fs-small);
+  font-weight: var(--w-strong);
+}
+
+.chapter__title {
+  margin-top: var(--s-3);
+  font-family: var(--font-display);
+  font-weight: var(--w-display);
+  font-size: var(--fs-title);
+  line-height: 1.08;
+  letter-spacing: var(--track-display);
+}
+
+.chapter__lede {
+  max-width: 36rem;
+  margin: var(--s-5) auto 0;
+  color: var(--ink-2);
+  font-size: var(--fs-lede);
+  line-height: 1.45;
+}
+
+.prose {
+  max-width: var(--measure);
+  margin: var(--s-7) auto 0;
+  display: grid;
+  gap: var(--s-4);
+}
+
+.prose h3 {
+  margin-top: var(--s-4);
+  font-size: var(--fs-h3);
+  font-weight: var(--w-strong);
+  line-height: var(--leading-snug);
+  letter-spacing: -0.01em;
+}
+
+.prose strong {
+  font-weight: var(--w-strong);
+}
+
+.prose ul {
+  display: grid;
+  gap: var(--s-2);
+  padding-left: 1.2em;
+  list-style: disc;
+}
+
+.prose li::marker {
+  color: var(--muted);
+}
+
+.chapter > .stage,
+.chapter > .sources {
+  margin-top: var(--s-7);
+}
+
+/* The ending: the picture the page began with, a few words, one way back. It has a screen to
+   itself. */
+
+.finale {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: calc(100vh - var(--bar-h));
+  min-height: calc(100svh - var(--bar-h));
+  padding-block: var(--s-8);
+  text-align: center;
+}
+
+.finale__proof {
+  --bits-bg: var(--bg);
+  display: grid;
+  gap: var(--s-3);
+  width: min(100%, 46rem);
+}
+
+/* The band waits for the last tile, then it is drawn along the run it marks. */
+@media screen {
+  .finale__proof .is-waiting .bits__band {
+    visibility: hidden;
+  }
+
+  .finale__proof .is-sweeping .bits__band {
+    animation: band-draw calc(2 * var(--move)) var(--ease) backwards;
+    animation-delay: calc(256 * 3ms + var(--quick));
+  }
+}
+
+@keyframes band-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+.finale__title {
+  max-width: 44rem;
+  margin: var(--s-7) auto 0;
+  font-family: var(--font-display);
+  font-weight: var(--w-display);
+  font-size: var(--fs-title);
+  line-height: 1.08;
+  letter-spacing: var(--track-display);
+}
+
+.finale__words {
+  max-width: 36rem;
+  margin: var(--s-5) auto var(--s-6);
+  color: var(--ink-2);
+  font-size: var(--fs-lede);
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+/* The page for unknown addresses has no words between the two. */
+.finale__title + .btn {
+  margin-top: var(--s-6);
+}
+
+/* Footer */
+
+.foot {
+  padding-block: var(--s-7) var(--s-8);
+  border-top: 1px solid var(--hair);
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+
+.foot__inner {
+  display: grid;
+  gap: var(--s-3);
+  max-width: var(--measure);
+  margin-inline: auto;
+}
+
+.foot a {
+  color: inherit;
+}
+
+@media (forced-colors: active) {
+  .toc > summary {
+    border: 1px solid;
+  }
+
+  .bar__progress {
+    background: Highlight;
+  }
+}
+
+@media (max-width: 30em) {
+  .chapter {
+    padding-block: var(--s-7);
+  }
+
+  /* No room for the name and the place, so inside a chapter the place takes over. */
+  .bar__where {
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: var(--w-strong);
+    text-align: left;
+  }
+
+  .bar__where:empty,
+  .bar__of,
+  .bar:has(.bar__where:not(:empty)) .bar__home span {
+    display: none;
+  }
+
+  .bar__inner {
+    gap: var(--s-2);
+  }
+
+  /* The mark takes a full tap, and the name of the chapter still sits right beside it. */
+  .bar:has(.bar__where:not(:empty)) .bar__home {
+    position: relative;
+    margin-right: calc(1.5rem - var(--tap));
+  }
+}

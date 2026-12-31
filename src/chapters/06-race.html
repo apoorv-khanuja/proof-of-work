@@ -1,0 +1,136 @@
+        <section class="chapter" id="race" aria-labelledby="race-title">
+          <header class="chapter__head">
+            <p class="chapter__num">Chapter 6</p>
+            <h2 class="chapter__title" id="race-title">What the work buys</h2>
+            <p class="chapter__lede">
+              Each new block makes older ones costlier to change.
+            </p>
+          </header>
+
+          <div class="prose">
+            <p>
+              Each block carries the hash of the one before it. So to change an old payment, an
+              attacker must redo its block and every block since, while everyone else keeps adding
+              more.
+            </p>
+          </div>
+
+          <div class="stage stage--narrow" data-lab="race">
+            <p class="stage__stamp">
+              <span class="chip">Illustrative</span>
+              <span>A simulated race, block by block.</span>
+            </p>
+
+            <div class="stage__split race__inputs">
+              <div class="slider">
+                <div class="slider__head">
+                  <label for="race-share">Attacker's share of mining power</label>
+                  <span class="slider__value" data-share-label>10%</span>
+                </div>
+                <input id="race-share" type="range" min="1" max="55" step="1" value="10" data-share disabled />
+              </div>
+              <div class="slider">
+                <div class="slider__head">
+                  <label for="race-depth">Blocks to redo (confirmations)</label>
+                  <span class="slider__value" data-depth-label>6</span>
+                </div>
+                <input id="race-depth" type="range" min="1" max="12" step="1" value="6" data-depth disabled />
+              </div>
+            </div>
+
+            <div class="race__track">
+              <canvas data-track role="img" aria-label="Two chains. The attacker is 6 blocks behind."></canvas>
+            </div>
+
+            <div class="stage__actions">
+              <button class="btn btn--primary" type="button" data-run disabled>Run the race</button>
+              <button class="btn" type="button" data-many disabled>Run 1,000 races</button>
+            </div>
+            <p class="stage__say stage__say--hold" data-say aria-live="polite">
+              By the whitepaper's estimate, an attacker with 10% of the power catches up
+              6&nbsp;blocks about <strong>1 time in 4,100</strong>.
+            </p>
+
+            <noscript><p class="noscript">This part needs JavaScript. It works out the odds and plays the race in your browser.</p></noscript>
+          </div>
+
+          <div class="prose">
+            <p>
+              The whitepaper is the 2008 paper that first described Bitcoin. Bitcoin Core's own wallet
+              marks a payment as confirmed at six confirmations. That is a convention, not a rule.
+            </p>
+            <p>
+              A winning attacker can take back a payment of their own, but not spend anyone else's
+              coins.
+            </p>
+            <p>So what does all that work cost in energy?</p>
+          </div>
+
+          <details class="sources">
+            <summary>Numbers and sources</summary>
+            <div class="sources__body">
+              <table class="race__table">
+                <caption>
+                  Chance the attacker wins with <span data-table-share>10%</span> of the power
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Confirmations</th>
+                    <th scope="col">Whitepaper's estimate</th>
+                    <th scope="col">Fuller sum</th>
+                  </tr>
+                </thead>
+                <tbody data-table>
+                  <tr><th scope="row">1</th><td>20.5%</td><td>20.0%</td></tr>
+                  <tr><th scope="row">2</th><td>5.1%</td><td>5.6%</td></tr>
+                  <tr><th scope="row">3</th><td>1.3%</td><td>1.7%</td></tr>
+                  <tr><th scope="row">4</th><td>0.35%</td><td>0.55%</td></tr>
+                  <tr><th scope="row">5</th><td>0.091%</td><td>0.18%</td></tr>
+                  <tr><th scope="row">6</th><td>0.024%</td><td>0.059%</td></tr>
+                </tbody>
+              </table>
+              <ul>
+                <li>
+                  The whitepaper's estimate comes from section 11 of
+                  <a href="https://bitcoin.org/bitcoin.pdf">the Bitcoin whitepaper</a>. With share q
+                  for the attacker, p = 1 − q for everyone else, and z blocks to redo: 1 − Σ (λ<sup>k</sup>
+                  e<sup>−λ</sup> ÷ k!) × (1 − (q ÷ p)<sup>z − k</sup>), summed for k from 0 to z, where λ =
+                  z × q ÷ p. The code matches the paper's tables as this page's tests record
+                  them. The paper itself was not re-read for this page.
+                </li>
+                <li>
+                  From a share of 50% up, the attacker catches up sooner or later, so the chance is
+                  100%.
+                </li>
+                <li>
+                  The paper makes one shortcut: while the merchant waits, honest blocks take exactly
+                  their average time. The fuller sum lets those vary too: 1 − Σ C(k + z − 1, k) ×
+                  (p<sup>z</sup> q<sup>k</sup> − p<sup>k</sup> q<sup>z</sup>), for k from 0 to z. See Meni Rosenfeld,
+                  <a href="https://arxiv.org/abs/1402.2009">Analysis of Hashrate-Based Double Spending</a>
+                  (written 2012, posted 2014), and Cyril Grunspan and Ricardo Perez-Marco,
+                  <a href="https://arxiv.org/abs/1702.02867">Double spend races</a> (International
+                  Journal of Theoretical and Applied Finance, 2018). The code matches the closed form
+                  in the second paper as this page's tests record it. Both records (title, authors, number
+                  and journal) were checked by search on 29 Dec 2026. Neither text was opened.
+                </li>
+                <li>
+                  The races follow the whitepaper's version. As in the paper, drawing level counts as a
+                  win. A race is called off when the chance of catching up falls below one in a
+                  million. The bars for 1,000 races count the fewest blocks the attacker was behind,
+                  from the moment the payment has its confirmations. For a race called off early,
+                  what the attacker could still have gained is drawn from its exact odds.
+                </li>
+                <li>
+                  Six comes from <span class="mono">RecommendedNumConfirmations</span> in Bitcoin
+                  Core's
+                  <a href="https://github.com/bitcoin/bitcoin/blob/master/src/qt/transactionrecord.h">src/qt/transactionrecord.h</a>,
+                  read 29 Dec 2026.
+                </li>
+                <li>
+                  This models one attack only, and assumes the attacker's share stays the same throughout. It leaves out what the attack costs
+                  and what the attacker could earn by mining honestly.
+                </li>
+              </ul>
+            </div>
+          </details>
+        </section>

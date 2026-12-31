@@ -1,0 +1,42 @@
+/* Chapter 3: the stretch of tiles that must be clear, and the slider that sets it. */
+
+.target__hash {
+  display: grid;
+  gap: var(--s-2);
+}
+
+[data-lab="target"] .stage__say {
+  --lines: 2;
+}
+
+/* No room for a mark's name on one line before its tick: it takes two. */
+@container (max-width: 18rem) {
+  [data-lab="target"] .slider__mark {
+    width: min-content;
+  }
+
+  [data-lab="target"] .slider__mark--before {
+    right: calc(100% - var(--x));
+    white-space: normal;
+  }
+}
+
+@media (max-width: 23em) {
+  [data-lab="target"] .stage__say {
+    --lines: 3;
+  }
+}
+
+@media (min-width: 48em) {
+  [data-lab="target"] .stage__say {
+    --lines: 1;
+  }
+}
+
+/* Without scripts there is nothing to set or press. */
+@media (scripting: none) {
+  .target__live,
+  .target__hash {
+    display: none;
+  }
+}

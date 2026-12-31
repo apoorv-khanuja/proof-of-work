@@ -1,0 +1,99 @@
+        <section class="chapter" id="target" aria-labelledby="target-title">
+          <header class="chapter__head">
+            <p class="chapter__num">Chapter 3</p>
+            <h2 class="chapter__title" id="target-title">The target</h2>
+            <p class="chapter__lede">
+              Read the tiles as one number. To win, it must start with enough zeros.
+            </p>
+          </header>
+
+          <div class="stage stage--narrow" data-lab="target">
+            <p class="stage__stamp stage__stamp--hold target__live">
+              <span class="chip" data-chip hidden></span>
+              <span data-stamp></span>
+            </p>
+
+            <div class="slider target__live">
+              <div class="slider__head">
+                <label for="target-zeros">Clear tiles needed</label>
+                <span class="slider__value" data-level>4</span>
+              </div>
+              <div class="slider__track">
+                <input id="target-zeros" type="range" min="0" max="88" step="1" value="4" data-zeros disabled />
+                <button class="slider__mark slider__mark--before" type="button" data-genesis disabled>Block&nbsp;0's target</button>
+                <button class="slider__mark slider__mark--before" type="button" data-network hidden>Network target</button>
+              </div>
+            </div>
+
+            <div class="target__hash">
+              <p class="stage__label target__live" data-odds>1 in 16 hashes wins</p>
+              <div class="bits" data-bits></div>
+            </div>
+
+            <div class="stage__actions target__live">
+              <button class="btn btn--primary" type="button" data-try disabled>Try a hash</button>
+              <button class="btn" type="button" data-many disabled>Try 1,000</button>
+            </div>
+
+            <p class="stage__say stage__say--hold" data-say aria-live="polite">
+              Block&nbsp;0's hash starts with 43&nbsp;clear&nbsp;tiles.
+            </p>
+
+            <noscript><p class="noscript">With JavaScript on, you can set a target here and try hashes against it.</p></noscript>
+          </div>
+
+          <div class="prose">
+            <p>
+              A hash wins when it is no bigger than the target, a number everyone agrees on. Clear
+              tiles at the front make it small, the way the zeros in 0042 make it smaller than 4200.
+            </p>
+            <p>
+              Each extra clear tile rules out half of the hashes that were left, so it doubles the
+              tries. At 1 in 16, a win takes 16 on average.
+            </p>
+            <p>
+              The header holds the target too: it is the bits field. Difficulty is how many times
+              smaller the target is than block&nbsp;0's. Can your device find a winning hash?
+            </p>
+          </div>
+
+          <details class="sources">
+            <summary>Numbers and sources</summary>
+            <div class="sources__body">
+              <ul>
+                <li>
+                  Each try is a real hash. Your browser draws 80 random bytes, as many as a header has,
+                  and hashes them twice with <span class="nowrap">SHA-256</span>, the way Bitcoin does.
+                  They are not a real header, so a win here is not a block.
+                </li>
+                <li>
+                  The rule: a block is refused if its hash, read as a 256-bit number, is greater than
+                  the target. From <span class="mono">CheckProofOfWorkImpl</span> in Bitcoin Core's
+                  <a href="https://github.com/bitcoin/bitcoin/blob/master/src/pow.cpp">src/pow.cpp</a>, read 29 Dec 2026.
+                </li>
+                <li>
+                  The slider is a simplification. At <em>n</em> clear tiles it uses the target
+                  2<sup>256 &minus; <em>n</em></sup> &minus; 1. Real targets can fall between two
+                  steps. The two marks use the real target, not the rounded one.
+                </li>
+                <li>
+                  The chance per try is (target + 1) ÷ 2<sup>256</sup>. The average number of tries is that
+                  fraction turned over.
+                </li>
+                <li>
+                  Bits: the first byte is the target's length in bytes, and the other three are its
+                  first three bytes. Block&nbsp;0's bits are <span class="mono">0x1d00ffff</span>. The length
+                  is 0x1d, which is 29: the three bytes <span class="mono">00ffff</span>, then 26 zero
+                  bytes. From <span class="mono">arith_uint256::SetCompact</span> in
+                  <a href="https://github.com/bitcoin/bitcoin/blob/master/src/arith_uint256.cpp">src/arith_uint256.cpp</a>,
+                  read 29 Dec 2026.
+                </li>
+                <li>
+                  The "Network target" mark is read from the latest block's bits, through mempool.space. If
+                  that cannot be reached it comes from a saved block marked "Snapshot", from the AWS
+                  Public Blockchain Data set, read 29 Dec 2026.
+                </li>
+              </ul>
+            </div>
+          </details>
+        </section>

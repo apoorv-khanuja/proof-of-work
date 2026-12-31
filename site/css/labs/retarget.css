@@ -1,0 +1,76 @@
+/* Chapter 5: the 2,016 blocks of a period, day by day. */
+
+/* Thirty columns by twelve marks, with a line of room for the days. */
+.retarget__tray {
+  container-type: inline-size;
+}
+
+.retarget__tray canvas {
+  display: block;
+  width: 100%;
+  height: calc(min(100cqw * 12 / 30, 13rem) + 1.4rem);
+}
+
+.retarget__stats {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.25rem), 1fr));
+}
+
+/* The two figures stand on one line even where a label takes two. */
+.retarget__stats .stat {
+  align-content: end;
+}
+
+.retarget__run {
+  line-height: var(--leading-snug);
+  white-space: normal;
+}
+
+/* Room for the longest result, so nothing moves when it changes. */
+[data-lab="retarget"] .stage__say {
+  --lines: 3;
+}
+
+@media (max-width: 24em) {
+  [data-lab="retarget"] .stage__say {
+    --lines: 4;
+  }
+
+  /* Both buttons stay on one row whatever the first one says. */
+  [data-lab="retarget"] .stage__actions .btn {
+    padding-inline: var(--s-3);
+  }
+}
+
+@media (min-width: 40em) {
+  .retarget__power {
+    max-width: 24rem;
+  }
+
+  /* One width for every name the button takes, so it does not twitch. */
+  .retarget__run {
+    min-width: 13rem;
+  }
+
+  [data-lab="retarget"] .stage__say {
+    --lines: 2;
+  }
+}
+
+/* The canvas appears with the script that draws it. */
+[data-lab="retarget"] canvas {
+  visibility: hidden;
+}
+
+[data-lab="retarget"][data-lab-state="ready"] canvas {
+  visibility: visible;
+}
+
+/* Without scripts nothing can be set or run, so only the sentence stays. */
+@media (scripting: none) {
+  .retarget__power,
+  .retarget__tray,
+  [data-lab="retarget"] .stage__actions,
+  .retarget__stats {
+    display: none;
+  }
+}

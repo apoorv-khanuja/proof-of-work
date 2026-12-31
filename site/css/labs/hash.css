@@ -1,0 +1,171 @@
+/* Styles that belong only to the "hash" lab. Shared parts live in ../ui.css. */
+
+.hash__part {
+  display: grid;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+/* These two lines keep their height, so a flip never moves the grid. */
+.hash__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: start;
+  justify-content: space-between;
+  gap: var(--s-1) var(--s-3);
+  min-height: 1.5rem;
+}
+
+.hash__line > p {
+  line-height: 1.5rem;
+}
+
+/* The two characters a flip names. */
+.hash__line strong {
+  color: var(--ink);
+  font-weight: var(--w-strong);
+}
+
+/* One byte, larger than the tiles of a hash. */
+.hash__byte {
+  --cols: 8;
+  --gap: 4px;
+  aspect-ratio: auto;
+  width: 8rem;
+}
+
+/* A flip. What changed is a whole tile, lit or clear. What stayed the same shrinks to a speck. */
+.has-flips .bit:not(.is-flip) {
+  background: var(--bit-rest);
+  box-shadow: none;
+  transform: scale(0.3);
+}
+
+.has-flips .bit.is-flip {
+  outline: 0;
+  transform: none;
+}
+
+.has-flips .bit.is-flip:not(.is-on) {
+  box-shadow: inset 0 0 0 1px var(--chip-edge);
+}
+
+.hash__byte .bit.is-flip {
+  outline-offset: 1px;
+  transform: none;
+}
+
+/* The moment itself runs over the grid once, corner to corner. A tile that changed turns over,
+   old side first. A tile that did not lets go of its place. */
+.is-turning .bit {
+  --wait: calc(var(--step, 0) * 14ms);
+  transition: none;
+}
+
+.has-flips.is-turning .bit {
+  animation: hash-clear var(--move) var(--ease) var(--wait) backwards;
+}
+
+.has-flips.is-turning .bit.is-on {
+  animation-name: hash-light;
+}
+
+.has-flips.is-turning .bit:not(.is-flip) {
+  animation-name: hash-shrink-clear;
+}
+
+.has-flips.is-turning .bit.is-on:not(.is-flip) {
+  animation-name: hash-shrink-lit;
+}
+
+.hash__byte.is-turning .bit.is-flip {
+  animation: hash-clear var(--move) var(--ease) backwards;
+}
+
+.hash__byte.is-turning .bit.is-flip.is-on {
+  animation-name: hash-light;
+}
+
+@keyframes hash-shrink-clear {
+  from {
+    background: var(--bit-off);
+    box-shadow: inset 0 0 0 1px var(--bit-off-edge);
+    transform: none;
+  }
+}
+
+@keyframes hash-shrink-lit {
+  from {
+    background: var(--bit-on);
+    box-shadow: inset 0 0 0 1px var(--bit-on-edge);
+    transform: none;
+  }
+}
+
+@keyframes hash-light {
+  from,
+  50% {
+    background: var(--bit-off);
+    box-shadow: inset 0 0 0 1px var(--bit-off-edge);
+  }
+
+  50% {
+    transform: rotateY(90deg);
+  }
+
+  50.1% {
+    background: var(--bit-on);
+    box-shadow: inset 0 0 0 1px var(--bit-on-edge);
+    transform: rotateY(90deg);
+  }
+}
+
+@keyframes hash-clear {
+  from,
+  50% {
+    background: var(--bit-on);
+    box-shadow: inset 0 0 0 1px var(--bit-on-edge);
+  }
+
+  50% {
+    transform: rotateY(90deg);
+  }
+
+  50.1% {
+    background: var(--bit-off);
+    box-shadow: inset 0 0 0 1px var(--bit-off-edge);
+    transform: rotateY(90deg);
+  }
+}
+
+@media (forced-colors: active) {
+  .has-flips .bit.is-flip {
+    outline: 2px solid Highlight;
+    outline-offset: -1px;
+  }
+}
+
+[data-lab="hash"] .stage__say {
+  --lines: 1;
+}
+
+@media (max-width: 40em) {
+  [data-lab="hash"] .stage__say {
+    --lines: 2;
+  }
+}
+
+@media (max-width: 24em) {
+  .hash__byte {
+    --gap: 2px;
+    width: 5rem;
+  }
+}
+
+/* Without scripts nothing here can respond, so only the true example is left. */
+@media (scripting: none) {
+  .hash__live {
+    display: none;
+  }
+}

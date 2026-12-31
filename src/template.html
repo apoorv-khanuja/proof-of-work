@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Understanding proof of work · Orange Pill Nomad</title>
+    <meta
+      name="description"
+      content="How Bitcoin turns electricity into a record nobody can quietly rewrite, in {{CHAPTER_COUNT}} short chapters you can play with. Real SHA-256, real block headers and a power grid to run, all in your browser."
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)" />
+    <meta property="og:site_name" content="Orange Pill Nomad" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://pow.orangepillnomad.com/" />
+    <meta property="og:title" content="Understanding proof of work" />
+    <meta
+      property="og:description"
+      content="From one watt to one block. A playable explainer where everything is the real thing, running in your browser."
+    />
+    <meta property="og:image" content="https://pow.orangepillnomad.com/og.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="From one watt to one block. Under the title, the hash of block 0 as 256 tiles: the first 43 are clear, for its zero bits, and the ones after them are clear or lit orange."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://pow.orangepillnomad.com/" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/unbounded.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/ui.css" />
+    <link rel="stylesheet" href="css/labs/hero.css" />
+    <link rel="stylesheet" href="css/labs/hash.css" />
+    <link rel="stylesheet" href="css/labs/header.css" />
+    <link rel="stylesheet" href="css/labs/target.css" />
+    <link rel="stylesheet" href="css/labs/mine.css" />
+    <link rel="stylesheet" href="css/labs/retarget.css" />
+    <link rel="stylesheet" href="css/labs/race.css" />
+    <link rel="stylesheet" href="css/labs/energy.css" />
+    <link rel="stylesheet" href="css/labs/grid.css" />
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the first chapter</a>
+
+    <header class="bar">
+      <div class="page bar__inner">
+        <a class="bar__home" href="#top" aria-label="Understanding proof of work, back to the top">
+          <svg viewBox="-26.78 -26.78 53.57 53.57" aria-hidden="true" focusable="false">
+            <rect x="-26.78" y="-26.78" width="53.57" height="53.57" rx="11.79" fill="#0f1115" />
+            <g transform="rotate(14)">
+              <path fill="#f7931a" d="M-10 -2.6V-14A10 10 0 0 1 10 -14V-2.6Z" />
+              <path fill="#ece9e2" d="M-10 2.6V14A10 10 0 0 0 10 14V2.6Z" />
+            </g>
+          </svg>
+          <span>Proof of work</span>
+        </a>
+        <p class="bar__where" data-where aria-hidden="true"></p>
+        <details class="toc" data-toc>
+          <summary>Chapters</summary>
+          <nav aria-label="Chapters">
+            <ol class="toc__list">
+<!-- @nav -->
+            </ol>
+          </nav>
+        </details>
+      </div>
+      <div class="bar__progress" data-progress aria-hidden="true"></div>
+    </header>
+
+    <main id="top">
+      <section class="hero page" aria-labelledby="hero-title">
+        <p class="hero__eyebrow">Understanding proof of work</p>
+        <h1 class="hero__title" id="hero-title">From one watt to one block.</h1>
+        <p class="hero__lede">
+          Bitcoin turns electricity into a record that nobody can quietly rewrite. See how, in
+          {{CHAPTER_COUNT}}&nbsp;short chapters you can play with.
+        </p>
+
+        <div class="hero__proof stage stage--narrow" data-lab="hero">
+          <p class="stage__label">Block&nbsp;0, the first Bitcoin block, <span class="nowrap">3 Jan 2009</span></p>
+          <div class="hero__grid">
+            <p class="hero__run bits__run" data-run aria-hidden="true">43 zero bits</p>
+            <div
+              class="bits"
+              data-bits
+              role="img"
+              aria-label="The 256 bits of the hash of block 0. The first 43 are zero."
+            ></div>
+          </div>
+          <p class="hex hex--hash" data-hash><span class="hex__half"><span class="hex__dim">0000000000</span>19d6689c085ae165831e93</span><span class="hex__half">4ff763ae46a2a6c172b3f1b60a8ce26f</span></p>
+          <p class="stage__say stage__say--hold" data-say>
+            This is the hash of block&nbsp;0, known to every Bitcoin node.
+          </p>
+          <noscript>
+            <p class="noscript">
+              With JavaScript on, your browser hashes the block itself and compares the result.
+            </p>
+          </noscript>
+        </div>
+
+        <a class="hero__cue" href="#hash">Start with the smallest piece</a>
+      </section>
+
+      <div class="page" id="main">
+<!-- @chapters -->
+      </div>
+
+      <section class="finale page" id="end" aria-labelledby="end-title">
+        <div class="finale__proof" data-lab="finale">
+          <p class="stage__label" data-label>Block&nbsp;0. Found on 3&nbsp;Jan&nbsp;2009.</p>
+          <!-- Block 0's hash, one tile per bit, so the picture is here without a script. -->
+          <div
+            class="bits"
+            data-bits
+            role="img"
+            aria-label="The 256 bits of the hash of block 0. The first 43 are zero."
+          >
+            <i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i>
+            <i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i>
+            <i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i>
+            <i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i>
+            <i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i>
+            <i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i>
+            <i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i>
+            <i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i>
+            <span class="bits__band"></span>
+          </div>
+        </div>
+        <h2 class="finale__title" id="end-title">From one watt to one block.</h2>
+        <p class="finale__words">
+          Every block takes electricity to find, and replacing a buried one means redoing it and
+          every block after it. That is why a payment buried under enough blocks is very hard to undo.
+        </p>
+        <a class="btn" href="#top">Back to the top</a>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="page foot__inner">
+        <p>
+          Part of <a href="https://orangepillnomad.com/">Orange Pill Nomad</a>. Built from the
+          Bitcoin whitepaper, the Bitcoin Core source code and the SHA-256 standard. Each chapter
+          lists its numbers and where they come from.
+        </p>
+        <p>
+          Live chain figures come from the public mempool.space API, the only outside request this
+          page makes. When it is made, mempool.space sees your IP address. No trackers, no cookies.
+        </p>
+        <p>Not financial advice.</p>
+      </div>
+    </footer>
+  </body>
+</html>

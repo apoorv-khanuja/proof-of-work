@@ -1,0 +1,1330 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Understanding proof of work · Orange Pill Nomad</title>
+    <meta
+      name="description"
+      content="How Bitcoin turns electricity into a record nobody can quietly rewrite, in 8 short chapters you can play with. Real SHA-256, real block headers and a power grid to run, all in your browser."
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)" />
+    <meta property="og:site_name" content="Orange Pill Nomad" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://pow.orangepillnomad.com/" />
+    <meta property="og:title" content="Understanding proof of work" />
+    <meta
+      property="og:description"
+      content="From one watt to one block. A playable explainer where everything is the real thing, running in your browser."
+    />
+    <meta property="og:image" content="https://pow.orangepillnomad.com/og.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="From one watt to one block. Under the title, the hash of block 0 as 256 tiles: the first 43 are clear, for its zero bits, and the ones after them are clear or lit orange."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://pow.orangepillnomad.com/" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/unbounded.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/ui.css" />
+    <link rel="stylesheet" href="css/labs/hero.css" />
+    <link rel="stylesheet" href="css/labs/hash.css" />
+    <link rel="stylesheet" href="css/labs/header.css" />
+    <link rel="stylesheet" href="css/labs/target.css" />
+    <link rel="stylesheet" href="css/labs/mine.css" />
+    <link rel="stylesheet" href="css/labs/retarget.css" />
+    <link rel="stylesheet" href="css/labs/race.css" />
+    <link rel="stylesheet" href="css/labs/energy.css" />
+    <link rel="stylesheet" href="css/labs/grid.css" />
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the first chapter</a>
+
+    <header class="bar">
+      <div class="page bar__inner">
+        <a class="bar__home" href="#top" aria-label="Understanding proof of work, back to the top">
+          <svg viewBox="-26.78 -26.78 53.57 53.57" aria-hidden="true" focusable="false">
+            <rect x="-26.78" y="-26.78" width="53.57" height="53.57" rx="11.79" fill="#0f1115" />
+            <g transform="rotate(14)">
+              <path fill="#f7931a" d="M-10 -2.6V-14A10 10 0 0 1 10 -14V-2.6Z" />
+              <path fill="#ece9e2" d="M-10 2.6V14A10 10 0 0 0 10 14V2.6Z" />
+            </g>
+          </svg>
+          <span>Proof of work</span>
+        </a>
+        <p class="bar__where" data-where aria-hidden="true"></p>
+        <details class="toc" data-toc>
+          <summary>Chapters</summary>
+          <nav aria-label="Chapters">
+            <ol class="toc__list">
+          <li><a href="#hash" data-nav="hash"><span class="toc__num">1</span><span class="toc__name">A fingerprint for anything</span></a></li>
+          <li><a href="#header" data-nav="header"><span class="toc__num">2</span><span class="toc__name">Eighty bytes</span></a></li>
+          <li><a href="#target" data-nav="target"><span class="toc__num">3</span><span class="toc__name">The target</span></a></li>
+          <li><a href="#mine" data-nav="mine"><span class="toc__num">4</span><span class="toc__name">Mine it yourself</span></a></li>
+          <li><a href="#retarget" data-nav="retarget"><span class="toc__num">5</span><span class="toc__name">The heartbeat</span></a></li>
+          <li><a href="#race" data-nav="race"><span class="toc__num">6</span><span class="toc__name">What the work buys</span></a></li>
+          <li><a href="#energy" data-nav="energy"><span class="toc__num">7</span><span class="toc__name">From hashes to watts</span></a></li>
+          <li><a href="#grid" data-nav="grid"><span class="toc__num">8</span><span class="toc__name">The control&nbsp;room</span></a></li>
+            </ol>
+          </nav>
+        </details>
+      </div>
+      <div class="bar__progress" data-progress aria-hidden="true"></div>
+    </header>
+
+    <main id="top">
+      <section class="hero page" aria-labelledby="hero-title">
+        <p class="hero__eyebrow">Understanding proof of work</p>
+        <h1 class="hero__title" id="hero-title">From one watt to one block.</h1>
+        <p class="hero__lede">
+          Bitcoin turns electricity into a record that nobody can quietly rewrite. See how, in
+          8&nbsp;short chapters you can play with.
+        </p>
+
+        <div class="hero__proof stage stage--narrow" data-lab="hero">
+          <p class="stage__label">Block&nbsp;0, the first Bitcoin block, <span class="nowrap">3 Jan 2009</span></p>
+          <div class="hero__grid">
+            <p class="hero__run bits__run" data-run aria-hidden="true">43 zero bits</p>
+            <div
+              class="bits"
+              data-bits
+              role="img"
+              aria-label="The 256 bits of the hash of block 0. The first 43 are zero."
+            ></div>
+          </div>
+          <p class="hex hex--hash" data-hash><span class="hex__half"><span class="hex__dim">0000000000</span>19d6689c085ae165831e93</span><span class="hex__half">4ff763ae46a2a6c172b3f1b60a8ce26f</span></p>
+          <p class="stage__say stage__say--hold" data-say>
+            This is the hash of block&nbsp;0, known to every Bitcoin node.
+          </p>
+          <noscript>
+            <p class="noscript">
+              With JavaScript on, your browser hashes the block itself and compares the result.
+            </p>
+          </noscript>
+        </div>
+
+        <a class="hero__cue" href="#hash">Start with the smallest piece</a>
+      </section>
+
+      <div class="page" id="main">
+<section class="chapter" id="hash" aria-labelledby="hash-title">
+          <header class="chapter__head">
+            <p class="chapter__num">Chapter 1</p>
+            <h2 class="chapter__title" id="hash-title">A fingerprint for anything</h2>
+            <p class="chapter__lede">
+              Proof of work rests on one tool. It turns any data into a fingerprint, called a hash.
+            </p>
+          </header>
+
+          <div class="stage stage--narrow" data-lab="hash">
+            <p class="stage__stamp hash__live">
+              <span class="chip" data-chip>Real</span>
+              <span class="chip chip--failed" data-disagrees hidden>Browser disagrees</span>
+              <span>SHA-256, run in your browser</span>
+            </p>
+
+            <div class="hash__part hash__live">
+              <label class="field">
+                <span class="field__label">Type anything</span>
+                <input
+                  class="input input--big"
+                  id="hash-input"
+                  type="text"
+                  value="Hello, Bitcoin"
+                  maxlength="96"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  data-input
+                  disabled
+                />
+              </label>
+              <div class="hash__line">
+                <p class="field__hint" data-size>14 bytes in, always 256 bits out</p>
+                <div class="bits hash__byte" data-byte role="img" aria-label="The changed byte" hidden></div>
+              </div>
+            </div>
+
+            <div class="hash__part">
+              <noscript><p>"Hello, Bitcoin" has this fingerprint:</p></noscript>
+              <p class="stage__label hash__live" data-title>Fingerprint</p>
+              <div class="bits" data-bits role="img" aria-label="The 256 bits of the fingerprint"></div>
+              <p class="hex hex--hash" data-hex><span class="hex__half">d8125d715a1f87012093af8dfd389e1d</span><span class="hex__half">96d9c68ab58bf024a7a8d9e73056724b</span></p>
+            </div>
+
+            <div class="stage__actions hash__live">
+              <button class="btn btn--primary" type="button" autocomplete="off" data-flip disabled>Flip one bit</button>
+              <button class="btn btn--quiet" type="button" data-undo aria-disabled="true">Undo flip</button>
+            </div>
+
+            <p class="stage__say stage__say--hold" data-say>Same text in, same fingerprint out.</p>
+            <p class="vh" data-live aria-live="polite"></p>
+
+            <noscript><p class="noscript">With JavaScript on, you can type your own text here and hash it in your browser.</p></noscript>
+          </div>
+
+          <div class="prose">
+            <p>
+              The tool is a hash function. Bitcoin's is called <span class="nowrap">SHA-256</span>. It
+              always gives 256 bits, each a 0 or a 1: a clear tile or a lit one. The digits and letters
+              under the tiles are the same 256 bits, written shorter (hex). A byte is 8 bits.
+            </p>
+            <ul>
+              <li>
+                <strong>Same in, same out.</strong> Anyone can hash the same data and check that they
+                get the same fingerprint.
+              </li>
+              <li>
+                <strong>One bit changes about half.</strong> The smallest edit gives a fingerprint
+                that looks unrelated to the old one.
+              </li>
+              <li>
+                <strong>No known way back.</strong> Nobody has shown a practical way to work from
+                a fingerprint to an input that makes it.
+              </li>
+            </ul>
+            <p>
+              To get a hash that starts with a run of zeros, like block&nbsp;0's, the only known way is to
+              try inputs until one fits. That trying is the work in proof of work, and those who do it
+              are called miners. So what does a miner hash?
+            </p>
+          </div>
+
+          <details class="sources">
+            <summary>Numbers and sources</summary>
+            <div class="sources__body">
+              <ul>
+                <li>
+                  SHA-256 is defined in FIPS 180-4, the Secure Hash Standard, published by NIST. The
+                  document was not re-read for this page. This page's SHA-256 is tested against the
+                  standard's published examples and against Node's own implementation.
+                </li>
+                <li>
+                  Your browser has its own SHA-256. The page asks it to check every fingerprint shown
+                  here, and says so if the two ever disagree.
+                </li>
+                <li>
+                  Hex writes four bits as one digit, 0 to 9 and then a to f, so 256 bits take 64
+                  digits.
+                </li>
+                <li>
+                  "About half" is what to expect if each of the 256 bits has an even chance of
+                  changing: 128 on average, and between 112 and 144 about 96% of the time.
+                </li>
+                <li>
+                  Each press flips one bit of the text you typed, never of the last flip. The box keeps
+                  your own text. A character is stored as one or more bytes, and the page picks a bit
+                  that turns one readable character into another when there is one. The eight tiles
+                  under the box are the byte it is in, and the outlined one is the bit that changed. In
+                  the fingerprint, a tile that stayed the same shrinks to a dot.
+                </li>
+                <li>
+                  A hash does not encrypt anything. There is no key, and nothing to unlock.
+                </li>
+              </ul>
+            </div>
+          </details>
+        </section>
+
+<section class="chapter" id="header" aria-labelledby="header-title">
+          <header class="chapter__head">
+            <p class="chapter__num">Chapter 2</p>
+            <h2 class="chapter__title" id="header-title">Eighty bytes</h2>
+            <p class="chapter__lede">
+              A block is a bundle of payments. It is named by the hash of an <span class="nowrap">80-byte</span>
+              summary, the header.
+            </p>
+          </header>
+
+          <div class="stage stage--narrow" data-lab="header">
+            <p class="stage__stamp stage__stamp--hold" aria-live="polite">
+              <span class="chip" data-chip hidden></span>
+              <span><span data-stamp>Block&nbsp;0 · 3 Jan 2009</span><span class="header__live" data-hint aria-hidden="true"> · Tap any field</span></span>
+            </p>
+
+            <fieldset class="seg header__blocks header__live" data-blocks disabled>
+              <legend class="vh">Which block</legend>
+              <label><input type="radio" name="header-block" value="genesis" checked data-block />Block&nbsp;0</label>
+              <label><input type="radio" name="header-block" value="latest" data-block />Latest block</label>
+            </fieldset>
+
+            <fieldset class="header__map" data-map disabled>
+              <legend class="vh">The 80 bytes of the header, in six fields</legend>
+              <label class="header__field">
+                <span class="header__run"><input type="radio" name="header-field" value="version" aria-label="Version" data-field /><span class="header__name">Version</span><span class="header__bytes" aria-hidden="true">01 00 00 00</span></span>
+              </label>
+              <label class="header__field">
+                <span class="header__run header__run--12"><input type="radio" name="header-field" value="prevHash" aria-label="Previous block hash" data-field /><span class="header__name">Previous block hash</span><span class="header__bytes" aria-hidden="true">00 00 00 00 00 00 00 00 00 00 00 00</span></span>
+                <span class="header__run header__run--16"><span class="header__bytes" aria-hidden="true">00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00</span></span>
+                <span class="header__run"><span class="header__bytes" aria-hidden="true">00 00 00 00</span></span>
+              </label>
+              <label class="header__field">
+                <span class="header__run header__run--12"><input type="radio" name="header-field" value="merkleRoot" aria-label="Merkle root" data-field /><span class="header__name">Merkle root</span><span class="header__bytes" aria-hidden="true">3b a3 ed fd 7a 7b 12 b2 7a c7 2c 3e</span></span>
+                <span class="header__run header__run--16"><span class="header__bytes" aria-hidden="true">67 76 8f 61 7f c8 1b c3 88 8a 51 32 3a 9f b8 aa</span></span>
+                <span class="header__run"><span class="header__bytes" aria-hidden="true">4b 1e 5e 4a</span></span>
+              </label>
+              <label class="header__field">
+                <span class="header__run"><input type="radio" name="header-field" value="time" aria-label="Time" data-field /><span class="header__name">Time</span><span class="header__bytes" aria-hidden="true">29 ab 5f 49</span></span>
+              </label>
+              <label class="header__field">
+                <span class="header__run"><input type="radio" name="header-field" value="bits" aria-label="Bits" data-field /><span class="header__name">Bits</span><span class="header__bytes" aria-hidden="true">ff ff 00 1d</span></span>
+              </label>
+              <label class="header__field">
+                <span class="header__run"><input type="radio" name="header-field" value="nonce" aria-label="Nonce" checked data-field /><span class="header__name">Nonce</span><span class="header__bytes" aria-hidden="true">1d ac 2b 7c</span></span>
+              </label>
+            </fieldset>
+
+            <div class="bits" data-bits></div>
+
+            <div class="stage__actions header__live">
+              <button class="btn btn--primary" type="button" data-up disabled>Nonce + 1</button>
+              <button class="btn btn--quiet" type="button" data-reset aria-disabled="true">Reset nonce</button>
+            </div>
+
+            <p class="stage__say stage__say--hold" data-say aria-live="polite">
+              Nonce 2,083,236,893: the hash starts with 43&nbsp;zero&nbsp;bits. This is block&nbsp;0.
+            </p>
+            <noscript>
+              <p class="noscript">
+                The hash is <span class="mono header__plain">000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f</span>.
+                With JavaScript on, you can open each field and change the nonce here.
+              </p>
+            </noscript>
+          </div>
+
+          <div class="prose">
+            <p>
+              This is the header of block&nbsp;0, the first block. Bitcoin hashes it twice:
+              <span class="nowrap">SHA-256</span>, then <span class="nowrap">SHA-256</span> of that.
+            </p>
+            <p>
+              Bitcoin writes the numbers in a header back to front, byte by byte: version 1 is
+              <span class="mono nowrap">01 00 00 00</span>.
+            </p>
+            <p>
+              The nonce says nothing about the block. Miners, who make the blocks, change it over and
+              over until the hash is small enough. Change it by one and the run of zeros is
+              gone. How small is small enough?
+            </p>
+          </div>
+
+          <details class="sources">
+            <summary>Numbers and sources</summary>
+            <div class="sources__body">
+              <ul>
+                <li>
+                  Block&nbsp;0's version, time, bits, nonce, merkle root and hash are written into Bitcoin
+                  Core, in
+                  <a href="https://github.com/bitcoin/bitcoin/blob/master/src/kernel/chainparams.cpp">src/kernel/chainparams.cpp</a>,
+                  read 29 Dec 2026.
+                </li>
+                <li>
+                  Your browser computes the hash shown here from the 80 bytes, and counts its zero
+                  bits.
+                </li>
+                <li>
+                  Hashes are stored back to front too. The tiles show the hash with its bytes reversed, the way block explorers print it. That
+                  puts the zeros at the front.
+                </li>
+                <li>
+                  Bits is the target, written short. The previous block hash links each block to the
+                  one before it. Block&nbsp;0 has none before it, so that field is all zeros.
+                </li>
+                <li>
+                  The time field counts seconds since 1 January 1970. The miner sets it, so it is close
+                  to the real time but not exact.
+                </li>
+                <li>
+                  The nonce is four bytes, so it has 2<sup>32</sup> values, about 4.3 billion. A miner
+                  who runs out changes something else in the header, such as spare bits in the version,
+                  the time or the merkle root, and starts again.
+                </li>
+                <li>
+                  In today's blocks, Bitcoin Core counts five bits of the version as signals for new
+                  rules, in
+                  <a href="https://github.com/bitcoin/bitcoin/blob/master/src/versionbits.h">src/versionbits.h</a>,
+                  read 29 Dec 2026.
+                  <a href="https://github.com/bitcoin/bips/blob/master/bip-0323.mediawiki">BIP 323</a>
+                  is a draft that would leave 24 others for miners to change freely, read 29 Dec 2026.
+                </li>
+                <li>
+                  The latest block comes from mempool.space. Your browser hashes its header again and
+                  checks it against the target in its own bits. That it is the newest
+                  block, and its height, are mempool.space's word. It is marked "Live" only if its time is
+                  no more than 24 hours behind your device's clock and no more than 2 hours ahead of it.
+                </li>
+                <li>
+                  If mempool.space cannot be reached, or its block fails a check, you see a saved block
+                  marked "Snapshot", its header checked the same way. It comes from the AWS Public Blockchain Data set, read 29
+                  Dec 2026.
+                </li>
+              </ul>
+            </div>
+          </details>
+        </section>
+
+<section class="chapter" id="target" aria-labelledby="target-title">
+          <header class="chapter__head">
+            <p class="chapter__num">Chapter 3</p>
+            <h2 class="chapter__title" id="target-title">The target</h2>
+            <p class="chapter__lede">
+              Read the tiles as one number. To win, it must start with enough zeros.
+            </p>
+          </header>
+
+          <div class="stage stage--narrow" data-lab="target">
+            <p class="stage__stamp stage__stamp--hold target__live">
+              <span class="chip" data-chip hidden></span>
+              <span data-stamp></span>
+            </p>
+
+            <div class="slider target__live">
+              <div class="slider__head">
+                <label for="target-zeros">Clear tiles needed</label>
+                <span class="slider__value" data-level>4</span>
+              </div>
+              <div class="slider__track">
+                <input id="target-zeros" type="range" min="0" max="88" step="1" value="4" data-zeros disabled />
+                <button class="slider__mark slider__mark--before" type="button" data-genesis disabled>Block&nbsp;0's target</button>
+                <button class="slider__mark slider__mark--before" type="button" data-network hidden>Network target</button>
+              </div>
+            </div>
+
+            <div class="target__hash">
+              <p class="stage__label target__live" data-odds>1 in 16 hashes wins</p>
+              <div class="bits" data-bits></div>
+            </div>
+
+            <div class="stage__actions target__live">
+              <button class="btn btn--primary" type="button" data-try disabled>Try a hash</button>
+              <button class="btn" type="button" data-many disabled>Try 1,000</button>
+            </div>
+
+            <p class="stage__say stage__say--hold" data-say aria-live="polite">
+              Block&nbsp;0's hash starts with 43&nbsp;clear&nbsp;tiles.
+            </p>
+
+            <noscript><p class="noscript">With JavaScript on, you can set a target here and try hashes against it.</p></noscript>
+          </div>
+
+          <div class="prose">
+            <p>
+              A hash wins when it is no bigger than the target, a number everyone agrees on. Clear
+              tiles at the front make it small, the way the zeros in 0042 make it smaller than 4200.
+            </p>
+            <p>
+              Each extra clear tile rules out half of the hashes that were left, so it doubles the
+              tries. At 1 in 16, a win takes 16 on average.
+            </p>
+            <p>
+              The header holds the target too: it is the bits field. Difficulty is how many times
+              smaller the target is than block&nbsp;0's. Can your device find a winning hash?
+            </p>
+          </div>
+
+          <details class="sources">
+            <summary>Numbers and sources</summary>
+            <div class="sources__body">
+              <ul>
+                <li>
+                  Each try is a real hash. Your browser draws 80 random bytes, as many as a header has,
+                  and hashes them twice with <span class="nowrap">SHA-256</span>, the way Bitcoin does.
+                  They are not a real header, so a win here is not a block.
+                </li>
+                <li>
+                  The rule: a block is refused if its hash, read as a 256-bit number, is greater than
+                  the target. From <span class="mono">CheckProofOfWorkImpl</span> in Bitcoin Core's
+                  <a href="https://github.com/bitcoin/bitcoin/blob/master/src/pow.cpp">src/pow.cpp</a>, read 29 Dec 2026.
+                </li>
+                <li>
+                  The slider is a simplification. At <em>n</em> clear tiles it uses the target
+                  2<sup>256 &minus; <em>n</em></sup> &minus; 1. Real targets can fall between two
+                  steps. The two marks use the real target, not the rounded one.
+                </li>
+                <li>
+                  The chance per try is (target + 1) ÷ 2<sup>256</sup>. The average number of tries is that
+                  fraction turned over.
+                </li>
+                <li>
+                  Bits: the first byte is the target's length in bytes, and the other three are its
+                  first three bytes. Block&nbsp;0's bits are <span class="mono">0x1d00ffff</span>. The length
+                  is 0x1d, which is 29: the three bytes <span class="mono">00ffff</span>, then 26 zero
+                  bytes. From <span class="mono">arith_uint256::SetCompact</span> in
+                  <a href="https://github.com/bitcoin/bitcoin/blob/master/src/arith_uint256.cpp">src/arith_uint256.cpp</a>,
+                  read 29 Dec 2026.
+                </li>
+                <li>
+                  The "Network target" mark is read from the latest block's bits, through mempool.space. If
+                  that cannot be reached it comes from a saved block marked "Snapshot", from the AWS
+                  Public Blockchain Data set, read 29 Dec 2026.
+                </li>
+              </ul>
+            </div>
+          </details>
+        </section>
+
+<section class="chapter" id="mine" aria-labelledby="mine-title">
+          <header class="chapter__head">
+            <p class="chapter__num">Chapter 4</p>
+            <h2 class="chapter__title" id="mine-title">Mine it yourself</h2>
+            <p class="chapter__lede">
+              Change the nonce, hash the header again, and repeat until the hash is at or below the
+              target. Your device can do this.
+            </p>
+          </header>
+
+          <div class="stage stage--narrow" data-lab="mine">
+            <p class="stage__stamp">
+              <span class="chip">Practice</span>
+              <span>Real hashes, an easier target.</span>
+            </p>
+            <div class="mine__setup">
+              <label class="field">
+                <span class="field__label">Your message</span>
+                <input
+                  class="input"
+                  id="mine-message"
+                  type="text"
+                  value="My first block"
+                  maxlength="80"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  disabled
+                  data-message
+                />
+              </label>
+              <div class="field" role="group" aria-labelledby="mine-level-label" data-level>
+                <span class="field__label" id="mine-level-label">Clear tiles needed</span>
+                <div class="seg seg--fill">
+                  <label><input type="radio" name="mine-level" value="16" disabled />16</label>
+                  <label><input type="radio" name="mine-level" value="20" checked disabled />20</label>
+                  <label><input type="radio" name="mine-level" value="24" disabled />24</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="mine__hash">
+              <p class="stage__label mine__label">
+                <span data-label>Your block</span>
+                <span data-run></span>
+              </p>
+              <div class="bits" data-bits role="img" aria-label="Your block's hash will appear here"></div>
+            </div>
+
+            <div class="stage__actions">
+              <button class="btn btn--primary mine__button" type="button" disabled data-go>Start mining</button>
+            </div>
+
+            <p class="stage__say stage__say--hold" data-say>
+              A hash with 20 clear tiles takes about 1&nbsp;million tries on average.
+            </p>
+            <p class="vh" role="status" data-status></p>
+
+            <div class="mine__after" data-after hidden>
+              <div class="stat stat--big">
+                <p class="stat__label">At this speed, a real block would take</p>
+                <p class="stat__value is-empty" data-real>&ndash;</p>
+                <p class="stat__meta" data-stamp>&nbsp;</p>
+              </div>
+            </div>
+            <noscript><p class="noscript">This part needs JavaScript. It mines a practice block in your browser.</p></noscript>
+          </div>
+
+          <div class="prose">
+            <p>
+              Your block's header is laid out like a real one and follows the same rule. But its
+              target is far easier, and it is not part of any chain.
+            </p>
+            <p>
+              Mine again and the count changes, often by a lot. Every try has the same tiny chance. A
+              million misses do not make the next try more likely to win.
+            </p>
+            <p>
+              No trick finds the winner. The only way is to keep trying, so a small enough hash is
+              proof of work.
+            </p>
+            <p>
+              But if everyone adds machines, blocks should come faster and faster. Unless the target
+              moves.
+            </p>
+          </div>
+
+          <details class="sources">
+            <summary>Numbers and sources</summary>
+            <div class="sources__body">
+              <ul>
+                <li>
+                  Your block's header: version 1; block&nbsp;0's hash as the previous block; the double
+                  SHA-256 of your message where a real block has its merkle root; the time you pressed
+                  start; the target in compact form; and the nonce.
+                </li>
+                <li data-proof-item hidden>
+                  The block you just mined, as its 80 bytes, with the winning nonce
+                  <span data-nonce></span> last. The nonce counts from 0, so the first try is nonce 0.
+                  <span class="hex mine__proof" data-proof></span>
+                  Hash them twice with SHA-256 and reverse the bytes to get the winning hash.
+                  <span class="hex mine__proof" data-hex></span>
+                </li>
+                <li>
+                  Average tries are 2<sup>256</sup> ÷ (target + 1), the figure Bitcoin Core calls the
+                  work in a block, from <span class="mono">GetBitsProof</span> in
+                  <a href="https://github.com/bitcoin/bitcoin/blob/master/src/chain.cpp">src/chain.cpp</a>, read 29 Dec 2026.
+                  The compact form rounds a target down slightly, so 20 clear tiles takes 1,048,577
+                  tries on average and not 1,048,576.
+                </li>
+                <li>
+                  Time for a real block is average tries at the real target, divided by your best
+                  tries per second, <span class="nowrap" data-rate>measured once you mine</span>. It is an estimate for one thread of this page. Special mining
+                  hardware is far faster.
+                </li>
+                <li>
+                  Your best speed is the fastest stretch of at least a fifth of a second since you
+                  opened the page. The first tenth of a second of each run is left out, because the
+                  browser is still getting up to speed. If a run ends too soon to time, the page
+                  hashes on for a moment, only to measure.
+                </li>
+                <li>
+                  Ten minutes is the pace Bitcoin aims for, <span class="mono">nPowTargetSpacing</span>
+                  in Bitcoin Core's
+                  <a href="https://github.com/bitcoin/bitcoin/blob/master/src/kernel/chainparams.cpp">src/kernel/chainparams.cpp</a>,
+                  read 29 Dec 2026.
+                </li>
+                <li>
+                  The real target comes from the latest block's bits, through mempool.space. If that
+                  cannot be reached, it comes from a saved block, from the AWS Public Blockchain Data
+                  set, read 29 Dec 2026.
+                </li>
+                <li>
+                  The first 64 of the 80 bytes do not change with the nonce, so the miner works
+                  through them once and reuses the result. Real mining software and hardware do the
+                  same.
+                </li>
+                <li>
+                  A nonce has 4,294,967,296 values. If they run out, the miner moves the header's time
+                  on by one second and starts again. Real miners also change data inside the block.
+                </li>
+              </ul>
+            </div>
+          </details>
+        </section>
+
+<section class="chapter" id="retarget" aria-labelledby="retarget-title">
+          <header class="chapter__head">
+            <p class="chapter__num">Chapter 5</p>
+            <h2 class="chapter__title" id="retarget-title">The heartbeat</h2>
+            <p class="chapter__lede">
+              When machines join, blocks speed up. Then a rule pulls them back to about ten minutes.
+            </p>
+          </header>
+
+          <div class="prose">
+            <p>
+              Mining power, or hash rate, is how many tries all the miners make each second. Double it,
+              and see what the rule does.
+            </p>
+          </div>
+
+          <div class="stage stage--narrow" data-lab="retarget">
+            <p class="stage__stamp">
+              <span class="chip">Illustrative</span>
+              <span data-note>Faint squares: ten-minute pace. 24&nbsp;blocks each.</span>
+            </p>
+
+            <div class="field retarget__power" role="group" aria-labelledby="retarget-power-label">
+              <span class="field__label" id="retarget-power-label">Mining power</span>
+              <div class="seg seg--fill" data-power>
+                <label><input type="radio" name="retarget-power" value="0.5" disabled />&frac12;&times;</label>
+                <label><input type="radio" name="retarget-power" value="1" checked disabled />1&times;</label>
+                <label><input type="radio" name="retarget-power" value="2" disabled />2&times;</label>
+                <label><input type="radio" name="retarget-power" value="4" disabled />4&times;</label>
+              </div>
+            </div>
+
+            <div class="retarget__tray">
+              <canvas data-tray role="img" aria-label="Blocks stacked by the day they were found. All 2,016 took 14 days, on pace."></canvas>
+            </div>
+
+            <div class="stage__actions">
+              <button class="btn btn--primary retarget__run" type="button" data-run disabled>Run one period</button>
+              <button class="btn btn--quiet" type="button" data-reset disabled>Reset</button>
+            </div>
+
+            <p class="stage__say stage__say--hold" data-say aria-live="polite">
+              At ten minutes each, 2,016 blocks take <strong>14&nbsp;days</strong>. That is one&nbsp;period.
+            </p>
+
+            <dl class="stats retarget__stats">
+              <div class="stat">
+                <dt data-pace-label>Expected block time</dt>
+                <dd><span data-pace>10.0</span><span class="stat__unit">min</span></dd>
+              </div>
+              <div class="stat">
+                <dt>Difficulty since start</dt>
+                <dd data-difficulty>1.00&times;</dd>
+              </div>
+            </dl>
+            <noscript><p class="noscript">This part needs JavaScript. It simulates blocks under Bitcoin's real adjustment rule.</p></noscript>
+          </div>
+
+          <div class="prose">
+            <p>
+              No person sets the pace. After every 2,016 blocks, each node (a computer that checks
+              the rules) reads how long they took and moves the target to match. Too fast, and the
+              target shrinks. Too slow, and it grows.
+            </p>
+            <p>
+              Every node does the same sum, so they all get the same target. A block that uses any
+              other is refused.
+            </p>
+            <p data-real>
+              A real one: the 2,016 blocks that ended on 27 Dec 2026 took 14 days 21 hours, so the
+              rule cut difficulty by 5.9%.
+            </p>
+            <p>If someone had more power, could they rewrite old blocks?</p>
+          </div>
+
+          <details class="sources">
+            <summary>Numbers and sources</summary>
+            <div class="sources__body">
+              <ul>
+                <li>
+                  The rule is Bitcoin Core's, from
+                  <a href="https://github.com/bitcoin/bitcoin/blob/master/src/pow.cpp">src/pow.cpp</a>,
+                  read 29 Dec 2026. The code here is checked against Bitcoin Core's own test cases. New target = old target × time taken ÷ 1,209,600
+                  seconds, which is two weeks.
+                </li>
+                <li>
+                  The time taken counts as no less than a quarter of two weeks and no more than four
+                  times two weeks, so one adjustment changes the target by four times at most. The
+                  target can never be easier than the limit Bitcoin started with.
+                </li>
+                <li>
+                  A quirk: the time runs from the first block of the period to its last. That spans
+                  2,015 gaps between blocks, but the rule divides by the time for 2,016. The stage
+                  gives every finished period the rule's time. With
+                  steady mining power, blocks settle about a tenth of a percent slower than ten
+                  minutes. Half of that is the missing gap and half is the randomness of the waits.
+                </li>
+                <li>
+                  The stage is a simulation, sped up. It starts at exactly ten minutes a block.
+                  After that, waits between blocks are drawn at random from an exponential
+                  distribution, which is how tries with no memory behave. A mark stands on the day
+                  its last block was found, over pale marks for exactly ten minutes a block. In a
+                  very slow period a column covers two days, or seven. In a fast one the marks are
+                  smaller, 12 blocks or 8. The line above the picture says which.
+                  Mining power and difficulty are shown against where they started. The starting
+                  target is a real one, from block&nbsp;68,543. Each block carries its true arrival time.
+                  Real miners' clocks are less tidy.
+                </li>
+                <li data-real-source>
+                  The real adjustment is worked out in your browser from block headers saved with
+                  this page.
+                </li>
+              </ul>
+            </div>
+          </details>
+        </section>
+
+<section class="chapter" id="race" aria-labelledby="race-title">
+          <header class="chapter__head">
+            <p class="chapter__num">Chapter 6</p>
+            <h2 class="chapter__title" id="race-title">What the work buys</h2>
+            <p class="chapter__lede">
+              Each new block makes older ones costlier to change.
+            </p>
+          </header>
+
+          <div class="prose">
+            <p>
+              Each block carries the hash of the one before it. So to change an old payment, an
+              attacker must redo its block and every block since, while everyone else keeps adding
+              more.
+            </p>
+          </div>
+
+          <div class="stage stage--narrow" data-lab="race">
+            <p class="stage__stamp">
+              <span class="chip">Illustrative</span>
+              <span>A simulated race, block by block.</span>
+            </p>
+
+            <div class="stage__split race__inputs">
+              <div class="slider">
+                <div class="slider__head">
+                  <label for="race-share">Attacker's share of mining power</label>
+                  <span class="slider__value" data-share-label>10%</span>
+                </div>
+                <input id="race-share" type="range" min="1" max="55" step="1" value="10" data-share disabled />
+              </div>
+              <div class="slider">
+                <div class="slider__head">
+                  <label for="race-depth">Blocks to redo (confirmations)</label>
+                  <span class="slider__value" data-depth-label>6</span>
+                </div>
+                <input id="race-depth" type="range" min="1" max="12" step="1" value="6" data-depth disabled />
+              </div>
+            </div>
+
+            <div class="race__track">
+              <canvas data-track role="img" aria-label="Two chains. The attacker is 6 blocks behind."></canvas>
+            </div>
+
+            <div class="stage__actions">
+              <button class="btn btn--primary" type="button" data-run disabled>Run the race</button>
+              <button class="btn" type="button" data-many disabled>Run 1,000 races</button>
+            </div>
+            <p class="stage__say stage__say--hold" data-say aria-live="polite">
+              By the whitepaper's estimate, an attacker with 10% of the power catches up
+              6&nbsp;blocks about <strong>1 time in 4,100</strong>.
+            </p>
+
+            <noscript><p class="noscript">This part needs JavaScript. It works out the odds and plays the race in your browser.</p></noscript>
+          </div>
+
+          <div class="prose">
+            <p>
+              The whitepaper is the 2008 paper that first described Bitcoin. Bitcoin Core's own wallet
+              marks a payment as confirmed at six confirmations. That is a convention, not a rule.
+            </p>
+            <p>
+              A winning attacker can take back a payment of their own, but not spend anyone else's
+              coins.
+            </p>
+            <p>So what does all that work cost in energy?</p>
+          </div>
+
+          <details class="sources">
+            <summary>Numbers and sources</summary>
+            <div class="sources__body">
+              <table class="race__table">
+                <caption>
+                  Chance the attacker wins with <span data-table-share>10%</span> of the power
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Confirmations</th>
+                    <th scope="col">Whitepaper's estimate</th>
+                    <th scope="col">Fuller sum</th>
+                  </tr>
+                </thead>
+                <tbody data-table>
+                  <tr><th scope="row">1</th><td>20.5%</td><td>20.0%</td></tr>
+                  <tr><th scope="row">2</th><td>5.1%</td><td>5.6%</td></tr>
+                  <tr><th scope="row">3</th><td>1.3%</td><td>1.7%</td></tr>
+                  <tr><th scope="row">4</th><td>0.35%</td><td>0.55%</td></tr>
+                  <tr><th scope="row">5</th><td>0.091%</td><td>0.18%</td></tr>
+                  <tr><th scope="row">6</th><td>0.024%</td><td>0.059%</td></tr>
+                </tbody>
+              </table>
+              <ul>
+                <li>
+                  The whitepaper's estimate comes from section 11 of
+                  <a href="https://bitcoin.org/bitcoin.pdf">the Bitcoin whitepaper</a>. With share q
+                  for the attacker, p = 1 − q for everyone else, and z blocks to redo: 1 − Σ (λ<sup>k</sup>
+                  e<sup>−λ</sup> ÷ k!) × (1 − (q ÷ p)<sup>z − k</sup>), summed for k from 0 to z, where λ =
+                  z × q ÷ p. The code matches the paper's tables as this page's tests record
+                  them. The paper itself was not re-read for this page.
+                </li>
+                <li>
+                  From a share of 50% up, the attacker catches up sooner or later, so the chance is
+                  100%.
+                </li>
+                <li>
+                  The paper makes one shortcut: while the merchant waits, honest blocks take exactly
+                  their average time. The fuller sum lets those vary too: 1 − Σ C(k + z − 1, k) ×
+                  (p<sup>z</sup> q<sup>k</sup> − p<sup>k</sup> q<sup>z</sup>), for k from 0 to z. See Meni Rosenfeld,
+                  <a href="https://arxiv.org/abs/1402.2009">Analysis of Hashrate-Based Double Spending</a>
+                  (written 2012, posted 2014), and Cyril Grunspan and Ricardo Perez-Marco,
+                  <a href="https://arxiv.org/abs/1702.02867">Double spend races</a> (International
+                  Journal of Theoretical and Applied Finance, 2018). The code matches the closed form
+                  in the second paper as this page's tests record it. Both records (title, authors, number
+                  and journal) were checked by search on 29 Dec 2026. Neither text was opened.
+                </li>
+                <li>
+                  The races follow the whitepaper's version. As in the paper, drawing level counts as a
+                  win. A race is called off when the chance of catching up falls below one in a
+                  million. The bars for 1,000 races count the fewest blocks the attacker was behind,
+                  from the moment the payment has its confirmations. For a race called off early,
+                  what the attacker could still have gained is drawn from its exact odds.
+                </li>
+                <li>
+                  Six comes from <span class="mono">RecommendedNumConfirmations</span> in Bitcoin
+                  Core's
+                  <a href="https://github.com/bitcoin/bitcoin/blob/master/src/qt/transactionrecord.h">src/qt/transactionrecord.h</a>,
+                  read 29 Dec 2026.
+                </li>
+                <li>
+                  This models one attack only, and assumes the attacker's share stays the same throughout. It leaves out what the attack costs
+                  and what the attacker could earn by mining honestly.
+                </li>
+              </ul>
+            </div>
+          </details>
+        </section>
+
+<section class="chapter" id="energy" aria-labelledby="energy-title">
+          <header class="chapter__head">
+            <p class="chapter__num">Chapter 7</p>
+            <h2 class="chapter__title" id="energy-title">From hashes to watts</h2>
+            <p class="chapter__lede">
+              Every try takes a little energy. One block header and one guess are enough to estimate
+              how much the whole network uses.
+            </p>
+          </header>
+
+          <div class="prose">
+            <p>
+              Power is the rate (watts). Energy is the amount (joules, or kilowatt-hours). A satoshi
+              (sat) is a hundred-millionth of a bitcoin.
+            </p>
+          </div>
+
+          <div class="stage stage--narrow" data-lab="energy">
+            <p class="stage__stamp">
+              <span class="chip" data-chip>Snapshot</span>
+              <span data-stamp>Block 982,078 · 28 Dec 2026</span>
+            </p>
+
+            <div class="slider">
+              <div class="slider__head">
+                <label for="energy-jth">Energy per trillion hashes</label>
+                <span class="slider__value nowrap" data-jth-label>13.5 joules</span>
+              </div>
+              <div class="slider__track">
+                <input id="energy-jth" type="range" min="10" max="30" step="0.1" value="13.5" data-jth disabled />
+                <button class="slider__mark slider__mark--before" type="button" aria-pressed="true" data-machine="13.5" data-name="Antminer S21 XP" disabled>S21 XP</button>
+                <button class="slider__mark" type="button" aria-pressed="false" data-machine="15" data-name="Apollo III, ECO mode" disabled>Apollo III</button>
+              </div>
+              <p class="stage__note energy__machines">The marks are two real mining machines.</p>
+            </div>
+
+            <p class="stage__say stage__say--hold" data-say>
+              One watt for one second buys about <strong class="nowrap">74 billion tries</strong> at
+              this efficiency. A block takes about <span class="nowrap">544 sextillion</span> tries.
+            </p>
+            <p class="vh" aria-live="polite" data-announce></p>
+
+            <div class="energy__scene">
+              <p class="stage__note">Illustrative: as if every machine were this efficient.</p>
+              <dl class="stats energy__figures">
+                <div class="stat">
+                  <dt>Network power, estimated</dt>
+                  <dd data-power>12.2 <span class="stat__unit">GW</span></dd>
+                </div>
+                <div class="stat">
+                  <dt>Energy per block, estimated</dt>
+                  <dd data-energy>2.04 <span class="stat__unit">million kWh</span></dd>
+                </div>
+                <div class="stat">
+                  <dt>Earned per kWh, before costs</dt>
+                  <dd data-sats>153 <span class="stat__unit">sats</span></dd>
+                </div>
+              </dl>
+            </div>
+            <noscript><p class="noscript">These figures are for one machine, the Antminer S21 XP. With JavaScript on you can try others, and the page reads the newest block.</p></noscript>
+          </div>
+
+          <div class="prose">
+            <p>
+              One watt on its own would need about
+              <span class="nowrap" data-years>230,000 years</span> to find a block, on average. The
+              whole network takes about ten minutes.
+            </p>
+            <p>
+              The energy behind a block is already spent. Checking the proof takes one try. Replacing the block
+              means redoing it and every block after it, as chapter&nbsp;6 showed.
+            </p>
+            <p>
+              Miners can stop at any moment and lose no progress, because no try builds on the last.
+              What does a customer like that do to a power grid?
+            </p>
+          </div>
+
+          <details class="sources">
+            <summary>Numbers and sources</summary>
+            <div class="sources__body">
+              <p>The sums, with units:</p>
+              <ul>
+                <li>Tries per joule = 10<sup>12</sup> ÷ joules per trillion hashes (J/TH). One watt for one second is one joule, and one try is one hash of a header.</li>
+                <li>Hashes per block = difficulty × 2<sup>32</sup>, on average.</li>
+                <li>Hash rate = hashes per block ÷ 600 seconds. 1 TH/s is 10<sup>12</sup> hashes a second, and 1 EH/s is 10<sup>18</sup>.</li>
+                <li>Power (W) = hash rate (TH/s) × J/TH.</li>
+                <li>Energy per block (J) = power × 600 seconds. 1 kWh is 3,600,000 J.</li>
+                <li>Sats per kWh = subsidy ÷ energy per block (kWh).</li>
+                <li>Years for one watt = energy per block (J) ÷ 1 W ÷ 31,557,600 seconds in a year. It is an average: luck could make it far shorter or longer.</li>
+              </ul>
+              <p>The same figures, less rounded, so you can check them by hand:</p>
+              <dl class="energy__exact" data-exact>
+                <div><dt>Difficulty</dt><dd data-key="difficulty">126,670,118,000,000</dd></div>
+                <div><dt>Joules per trillion hashes</dt><dd data-key="jth">13.5</dd></div>
+                <div><dt>Tries per joule</dt><dd data-key="tries">74,074,074,070</dd></div>
+                <div><dt>Hashes per block</dt><dd data-key="hashes">544,044,014,000,000,000,000,000</dd></div>
+                <div><dt>Hash rate, EH/s</dt><dd data-key="rate">906.7400234</dd></div>
+                <div><dt>Power, W</dt><dd data-key="power">12,240,990,320</dd></div>
+                <div><dt>Energy per block, J</dt><dd data-key="joules">7,344,594,190,000</dd></div>
+                <div><dt>Energy per block, kWh</dt><dd data-key="kwh">2,040,165.053</dd></div>
+                <div><dt>Subsidy, sats</dt><dd data-key="subsidy">312,500,000</dd></div>
+                <div><dt>Sats per kWh</dt><dd data-key="sats">153.1738815</dd></div>
+                <div><dt>Years for one watt</dt><dd data-key="years">232,736.1456</dd></div>
+              </dl>
+              <ul>
+                <li>
+                  A header's difficulty reflects how fast miners hashed in the previous two-week
+                  stretch. It gives the network's hash rate, here about
+                  <span class="nowrap" data-rate>907 EH/s</span>. The slider is the guess at how
+                  efficient its machines are, and the two together give its power.
+                </li>
+                <li>
+                  Hash rate, power and energy are estimates. Difficulty is fixed for 2,016 blocks, so
+                  it trails machines switching on or off, and the sum assumes a block every ten
+                  minutes. Luck alone typically moves it by about 2% (one standard deviation, 1 ÷
+                  √2,016).
+                </li>
+                <li>
+                  The slider is a scenario, not a reading. No header says which machines ran. Its ends,
+                  10 and 30, are a choice.
+                </li>
+                <li>
+                  Earned per kWh counts only the block subsidy, the new bitcoin each block creates, so it is not profit. Transaction fees
+                  would add to it. Pool fees, time offline, cooling and other loads on the site, and
+                  the cost of machines and buildings would take from it, and so would the electricity
+                  itself.
+                </li>
+                <li>
+                  Power and energy are for the machines only, measured wherever the J/TH figure was.
+                  Cooling and the rest of a site are extra.
+                </li>
+                <li>
+                  Difficulty is worked out from the header's bits field as in GetDifficulty, in Bitcoin
+                  Core's
+                  <a href="https://github.com/bitcoin/bitcoin/blob/master/src/rpc/blockchain.cpp">src/rpc/blockchain.cpp</a>,
+                  read 29 Dec 2026. The header comes live from the public mempool.space API. When that
+                  is unavailable the page uses a saved one: block&nbsp;982,078, from the AWS Public
+                  Blockchain Data set, read 29 Dec 2026.
+                </li>
+                <li>
+                  Difficulty × 2<sup>32</sup> is the usual close approximation. The exact average is
+                  2<sup>256</sup> ÷ (target + 1), which is 0.0015% higher.
+                </li>
+                <li>
+                  600 seconds and the halving every 210,000 blocks are nPowTargetSpacing and
+                  nSubsidyHalvingInterval in
+                  <a href="https://github.com/bitcoin/bitcoin/blob/master/src/kernel/chainparams.cpp">src/kernel/chainparams.cpp</a>.
+                  The subsidy follows GetBlockSubsidy in
+                  <a href="https://github.com/bitcoin/bitcoin/blob/master/src/validation.cpp">src/validation.cpp</a>.
+                  Both read 29 Dec 2026.
+                </li>
+                <li>
+                  Antminer S21 XP: 270 TH/s, 3,645 W, 13.5 J/TH at the wall. Recorded on 6 Dec 2026
+                  from the maker's page,
+                  <a href="https://support.bitmain.com/hc/en-us/articles/35383015643673-S21-XP-Specifications">Bitmain support, S21 XP Specifications</a>.
+                </li>
+                <li>
+                  Apollo III, ECO mode: 10 TH/s, 150 W, 15 J/TH at the board, plus or minus 10%. At the
+                  wall it uses more, because the power supply loses some. Recorded on 6 Dec 2026 from
+                  the maker's page,
+                  <a href="https://www.futurebit.io/apollo-3">FutureBit, Apollo III</a>.
+                </li>
+                <li>
+                  The machines are there for scale. They are not recommendations, and neither is an
+                  estimate of the network's average.
+                </li>
+              </ul>
+            </div>
+          </details>
+        </section>
+
+<section class="chapter" id="grid" aria-labelledby="grid-title">
+          <header class="chapter__head">
+            <p class="chapter__num">Chapter 8</p>
+            <h2 class="chapter__title" id="grid-title">The control&nbsp;room</h2>
+            <p class="chapter__lede">
+              Most customers need power at a set time and place. A miner can sit almost anywhere with
+              power and a network link, and can switch off quickly.
+            </p>
+          </header>
+
+          <div class="prose">
+            <p>
+              Run a small town's power for two weeks. You control the miners. The first three days
+              are yours.
+            </p>
+          </div>
+
+          <div class="stage grid" data-lab="grid" data-seed="133298" tabindex="-1">
+            <p class="stage__stamp"><span class="chip">Illustrative</span> <span class="grid__made">A made-up grid</span> <span class="grid__read" data-sats-stamp></span> <span class="grid__where" data-where>1 of 3 · Your shift</span></p>
+            <noscript><p class="noscript">This part is a small game and needs JavaScript. You switch a shed of miners on and off, and see what it does to a town's power. The text below says what it shows.</p></noscript>
+            <p class="vh" aria-live="polite" data-announce></p>
+
+            <div class="grid__live">
+              <div class="grid__act grid__act--shift is-on" data-act="shift">
+                <div class="grid__head is-goal" data-head>
+                  <p class="stage__say grid__say" data-say aria-live="polite" tabindex="-1">Switch the miners on when power goes to <span class="grid__source grid__source--waste">waste</span>. Switch them off before the town runs short.</p>
+                  <div class="grid__score" data-score>
+                    <dl class="grid__totals">
+                      <div class="stat"><dt data-sats-label>Miners earned</dt><dd data-sats>0 <span class="stat__unit">sats</span></dd></div>
+                      <div class="stat" data-short-stat><dt>Town short</dt><dd data-short>0 <span class="stat__unit">hours</span></dd></div>
+                    </dl>
+                  </div>
+                </div>
+                <div class="chart grid__chart"><canvas data-canvas role="img" aria-label="The grid over time: wind, sun and gas power against what the town needs."></canvas></div>
+                <div class="grid__desk">
+                  <button class="grid__switch" type="button" role="switch" aria-checked="false" aria-label="Miners" data-switch hidden>
+                    <span class="grid__track" aria-hidden="true"><span class="grid__thumb"></span></span>
+                    <span class="grid__switch-label" data-switch-label>Miners off</span>
+                  </button>
+                  <div class="stage__actions">
+                    <button class="btn btn--primary" type="button" data-play>Start</button>
+                    <button class="btn btn--primary" type="button" data-ahead hidden>Step ahead</button>
+                    <button class="btn" type="button" data-skip hidden>Skip to the end</button>
+                    <button class="btn" type="button" data-weather hidden>New weather</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid__act grid__act--rule" data-act="rule" inert>
+                <p class="stage__say stage__say--hold grid__say" data-outcome aria-live="polite" tabindex="-1">Your shift is over.</p>
+                <div class="grid__board">
+                  <div class="grid__yours">
+                    <p class="grid__days" id="grid-yours">Days 1 to 3 <span class="grid__bill">earned before the power bill</span></p>
+                    <ul aria-labelledby="grid-yours">
+                      <li class="grid__row" data-run="you">
+                        <span class="grid__line">
+                          <span class="grid__name">You <span class="grid__town" data-town hidden>Town short</span></span>
+                          <span class="grid__earned" data-earned>0</span>
+                        </span>
+                        <span class="grid__bar" aria-hidden="true"><span class="grid__fill" data-fill><i data-part="spare"></i><i data-part="gas"></i><i data-part="town"></i></span></span>
+                      </li>
+                      <li class="grid__row" data-run="same">
+                        <span class="grid__line">
+                          <span class="grid__name"><span class="grid__source grid__source--spare">Spare</span> only</span>
+                          <span class="grid__earned" data-earned>0</span>
+                        </span>
+                        <span class="grid__bar" aria-hidden="true"><span class="grid__fill" data-fill><i data-part="spare"></i><i data-part="gas"></i><i data-part="town"></i></span></span>
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="grid__pick">
+                    <div class="field" role="radiogroup" aria-labelledby="grid-rules" data-rules>
+                      <span class="field__label" id="grid-rules">Days 4 to 14: pick a rule</span>
+                      <div class="seg seg--fill">
+                        <label><input type="radio" name="grid-rule" value="spare" /> Spare only</label>
+                        <label><input type="radio" name="grid-rule" value="gas" /> Also on gas</label>
+                        <label><input type="radio" name="grid-rule" value="always" /> Never stop</label>
+                      </div>
+                    </div>
+                    <div class="grid__row is-off" data-run="rule">
+                      <span class="grid__line">
+                        <span class="grid__days" data-rest>Days 4 to 14</span>
+                        <span class="grid__name"><span data-rule-name>Spare only</span></span>
+                        <span class="grid__town" data-town hidden>Town short</span>
+                        <span class="grid__earned" data-earned></span>
+                      </span>
+                      <span class="grid__bar" aria-hidden="true"><span class="grid__fill" data-fill><i data-part="spare"></i><i data-part="gas"></i><i data-part="town"></i></span></span>
+                    </div>
+                  </div>
+                </div>
+                <div class="stage__actions">
+                  <button class="btn btn--primary" type="button" aria-disabled="true" data-next>Next: the fault</button>
+                  <button class="btn" type="button" data-again>Play again</button>
+                </div>
+              </div>
+
+              <div class="grid__act grid__act--fault" data-act="fault" inert>
+                <p class="stage__say stage__say--hold grid__say" data-fault-say aria-live="polite" tabindex="-1">If a wind farm fails, the grid's frequency (60 beats a second) falls. Can miners stop in time?</p>
+                <div class="chart grid__chart"><canvas data-trace role="img" aria-label="The grid's frequency before the fault."></canvas></div>
+                <div class="grid__side">
+                  <div class="slider">
+                    <div class="slider__head">
+                      <label for="grid-delay">Miners switch off after</label>
+                      <span class="slider__value" data-delay-label>seconds</span>
+                    </div>
+                    <div class="grid__rail">
+                      <input id="grid-delay" type="range" min="0.1" max="1" step="0.05" data-delay />
+                      <div class="grid__ticks"><span class="grid__tick is-off" data-tipping>Too late</span></div>
+                    </div>
+                  </div>
+                  <div class="stage__actions">
+                    <button class="btn btn--primary" type="button" data-trip>Knock out a wind farm</button>
+                    <button class="btn btn--primary" type="button" data-finish hidden>What this shows</button>
+                    <button class="btn" type="button" data-back>Back</button>
+                    <button class="btn" type="button" data-restart hidden>Play again</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="prose grid__takeaway" data-takeaway tabindex="-1">
+            <p class="grid__invite">Play the three steps, then see what this grid showed.</p>
+            <p class="grid__lesson">
+              Miners make no power. <span data-spare-lesson>Told to run only on spare power, they
+              used power that would have been wasted.</span> <span data-gas-lesson>Allowed to run on
+              gas too, they earned 72 million sats a day in the game's first weather, against 7
+              million on spare power alone, before the power bill, and burned 29% more gas.</span>
+              <span data-never-stopped>Never told to stop, they also left the town short.</span> In
+              the fault, stopping in time kept the town's power on, and stopping late did not.
+            </p>
+            <p class="stage__note">
+              The grid is made up. No power bill or equipment cost is counted. A battery or a more
+              flexible plant would compete for the same spare power.
+            </p>
+            <p>So what does all that power buy?</p>
+          </div>
+
+          <details class="sources" id="grid-sources">
+            <summary>Numbers and sources</summary>
+            <div class="sources__body">
+              <p>
+                The grid is made up. It is simple and illustrative: standard equations, with settings
+                chosen by judgement and not measured on a real system. The full model is written
+                down in this project's open source repository, in docs/grid-model.md.
+              </p>
+              <ul data-facts></ul>
+              <div class="grid__detail" data-detail hidden>
+                <p>What is behind each bar, in megawatt-hours (MWh). One MWh is what a 1 MW load uses in an hour. Everything in this table is a total for the days named, not for one day.</p>
+                <table class="grid__table" data-table>
+                  <caption class="vh">Your three days, and each rule in days 4 to 14</caption>
+                  <thead>
+                    <tr><th scope="col">Run</th><th scope="col">Spare used, MWh</th><th scope="col">Extra gas, MWh</th><th scope="col">Town short, MWh</th><th scope="col">Million sats</th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <ul>
+                <li>
+                  Each block counts as exactly ten minutes. Real blocks arrive at random. The forecast to
+                  the right of the upright line is perfect, because it is the model's own weather. It is drawn as if
+                  you leave the switch where it is.
+                </li>
+                <li>
+                  When supply runs out, the model serves the miners in full and the town goes short.
+                  That is the worst case, and a choice of this game. A real operator would disconnect
+                  the miners first. "Town short" on the stage counts every block in which any of its
+                  demand goes unmet. In this game nothing disconnects the miners but you.
+                </li>
+                <li>
+                  Each bar is as long as the sats earned in a day, on average, so three days and eleven
+                  can be compared. All the bars share one scale: a full bar is the rule that earns most in
+                  this weather. Each is split by where the miners' power came from: power that would have
+                  been wasted, extra gas, and power the town went without. Each part is found by comparing
+                  the run with the same weather and no miners.
+                </li>
+                <li>
+                  A rule's bar covers days 4 to 14 only, as if the miners had been off until then, so your
+                  own three days change nothing in it.
+                </li>
+                <li data-never-stop>
+                  No rule wastes less than never stopping. It costs gas and, in most weathers, shortages.
+                </li>
+                <li data-chosen>
+                  The weather is picked, not typical. In each of your three days at least
+                  <span class="nowrap" data-half>10 MW</span> goes to waste for 2 hours or more, all that the
+                  miners could use for half an hour or more, and
+                  the town would run short for half an hour or more if the miners never stopped.
+                </li>
+                <li>
+                  Some power is wasted because the gas plant cannot turn down any further, so its power
+                  pushes wind and sun aside. In the picture, wasted power is striped.
+                </li>
+                <li>
+                  No power cost and no equipment cost is modelled, so sats earned is not profit. Also left
+                  out: power lines, batteries, neighbouring grids, reserves and forecast errors. Miners who
+                  earn more than gas power costs would, if run for profit, run on gas.
+                </li>
+                <li>
+                  <span class="stage__stamp"><span class="chip" data-chip>Snapshot</span> <span data-rate>Miners earn 153 sats per kWh at block 982,078's difficulty.</span></span>
+                  This uses chapter 7's formula: the block subsidy, without fees, for a machine that uses
+                  13.5 J/TH. That is the Antminer S21 XP listed there. It is held fixed for the whole period.
+                </li>
+                <li>
+                  The fault treats the whole grid as one spinning mass, solved in small time steps. The
+                  time axis is squeezed towards the right, because the first seconds decide the outcome.
+                </li>
+                <li>
+                  The fault's result is sensitive. With slower miners or a bigger fault, part of the town
+                  is cut off anyway. On a grid that starts cutting at a much lower frequency, nobody may
+                  be cut off either way.
+                </li>
+                <li>
+                  Few gas turbines run at this moment. Much of the spinning mass comes from synchronous
+                  condensers: generators with no engine behind them, kept turning by the grid. Without
+                  them the miners' response only just works.
+                </li>
+                <li>
+                  Miners who switch off too late add their drop to the cut already made, and the frequency
+                  climbs above normal. The model has nothing that trips plant when frequency is high.
+                </li>
+                <li>
+                  The fault is placed in an hour when miners on spare power would be running. If they are
+                  already off, there is nothing to switch off. A battery, or any other load that can
+                  stop this fast, could do the same job.
+                </li>
+                <li>
+                  Miners who stay on leave the town as badly off as a grid with no miners at all. In this
+                  model the two give the same trace.
+                </li>
+              </ul>
+            </div>
+          </details>
+        </section>
+      </div>
+
+      <section class="finale page" id="end" aria-labelledby="end-title">
+        <div class="finale__proof" data-lab="finale">
+          <p class="stage__label" data-label>Block&nbsp;0. Found on 3&nbsp;Jan&nbsp;2009.</p>
+          <!-- Block 0's hash, one tile per bit, so the picture is here without a script. -->
+          <div
+            class="bits"
+            data-bits
+            role="img"
+            aria-label="The 256 bits of the hash of block 0. The first 43 are zero."
+          >
+            <i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i>
+            <i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-run"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i>
+            <i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i>
+            <i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i>
+            <i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i>
+            <i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i>
+            <i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i>
+            <i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i><i class="bit is-on"></i>
+            <span class="bits__band"></span>
+          </div>
+        </div>
+        <h2 class="finale__title" id="end-title">From one watt to one block.</h2>
+        <p class="finale__words">
+          Every block takes electricity to find, and replacing a buried one means redoing it and
+          every block after it. That is why a payment buried under enough blocks is very hard to undo.
+        </p>
+        <a class="btn" href="#top">Back to the top</a>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="page foot__inner">
+        <p>
+          Part of <a href="https://orangepillnomad.com/">Orange Pill Nomad</a>. Built from the
+          Bitcoin whitepaper, the Bitcoin Core source code and the SHA-256 standard. Each chapter
+          lists its numbers and where they come from.
+        </p>
+        <p>
+          Live chain figures come from the public mempool.space API, the only outside request this
+          page makes. When it is made, mempool.space sees your IP address. No trackers, no cookies.
+        </p>
+        <p>Not financial advice.</p>
+      </div>
+    </footer>
+  </body>
+</html>

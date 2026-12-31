@@ -1,0 +1,1109 @@
+/*
+ * Shared parts. A chapter builds its lab from these and adds only what is truly its own in
+ * css/labs/<id>.css. If two chapters need the same new part, it belongs here.
+ *
+ * A stage reads in one order: stamp, input, picture, actions, say, figures. See docs/design.md.
+ */
+
+/* Stage: the one large surface in a chapter that holds the thing you can touch. */
+
+.stage {
+  position: relative;
+  padding: var(--pad-stage);
+  border-radius: var(--radius-stage);
+  background: var(--stage-bg);
+  border: 1px solid var(--stage-edge);
+  box-shadow: var(--shadow-stage);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* large text wraps instead of widening the stage */
+  gap: var(--s-5);
+  min-width: 0;
+}
+
+.stage--narrow {
+  max-width: 46rem;
+  margin-inline: auto;
+  container-type: inline-size; /* a hash is sized to the stage it sits in */
+}
+
+.stage__label {
+  color: var(--muted);
+  font-size: var(--fs-hint);
+  font-weight: var(--w-label);
+}
+
+.stage__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3) var(--s-4);
+}
+
+.stage__row--between {
+  justify-content: space-between;
+}
+
+/* Actions: one .btn--primary, then outlined .btn, then .btn--quiet for undo or reset. */
+.stage__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+/* On a phone the buttons fill the row: one alone is full width, two share a line, and one that
+   does not fit takes the next. */
+@media (max-width: 39.99em) {
+  .stage__actions {
+    gap: var(--s-2);
+  }
+
+  .stage__actions .btn {
+    flex: 1 1 auto;
+    padding-inline: var(--s-4);
+  }
+}
+
+/* Stamp: where a number comes from. One to a stage, and always its first line. The chip first,
+   then "Block N · date" or a few words. */
+.stage__stamp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) 0.375rem;
+  min-height: var(--chip-h);
+  color: var(--muted);
+  font-size: var(--fs-hint);
+  font-weight: var(--w-body);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-snug);
+}
+
+/* A stamp that fills in later. On a small phone the chip and the words take a line each. */
+@media (max-width: 24em) {
+  .stage__stamp--hold {
+    align-content: start;
+    min-height: 2.875rem;
+  }
+}
+
+.stage__split {
+  display: grid;
+  gap: var(--s-5);
+}
+
+@media (min-width: 48em) {
+  .stage__split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.stage__rule {
+  height: 1px;
+  border: 0;
+  margin: 0;
+  background: var(--hair);
+}
+
+.stage__note {
+  color: var(--muted);
+  font-size: var(--fs-hint);
+  line-height: 1.5;
+}
+
+/* The result, in one sentence. <strong> goes on the number that just changed, nothing else. */
+.stage__say {
+  font-size: min(var(--fs-say), 13.5cqi); /* very large text: "43 zero bits" stays on one line */
+  font-weight: var(--w-medium);
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
+.stage__say strong {
+  font-weight: var(--w-loud);
+}
+
+/* Holds room for the longest result, so nothing below moves. A lab sets --lines, per width.
+   .stage__hold does the same around a result and the note under it, counted in result lines. */
+.stage__say--hold,
+.stage__hold {
+  min-height: calc(var(--lines, 2) * 1lh);
+}
+
+.stage__hold {
+  display: grid;
+  align-content: start;
+  gap: var(--s-2);
+  font-size: var(--fs-say);
+  line-height: 1.4;
+}
+
+/* Buttons. Three ranks that never look alike: .btn--primary is filled, .btn is outlined and
+   .btn--quiet is words alone. A grey fill means off, so no live button has one at rest. */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: var(--tap);
+  padding: 0 var(--s-5);
+  border: 1px solid var(--control);
+  border-radius: var(--radius-pill);
+  background: var(--raised);
+  color: var(--ink);
+  font-size: var(--fs-small);
+  font-weight: var(--w-label);
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    transform var(--quick) var(--ease),
+    background var(--quick) var(--ease),
+    box-shadow var(--quick) var(--ease);
+}
+
+/* Only where there is a pointer: after a tap a phone would leave the fill behind. */
+@media (hover: hover) {
+  .btn:hover {
+    background: var(--hover);
+  }
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn--primary {
+  border-color: transparent;
+  background: var(--accent-gradient);
+  color: var(--on-accent);
+  box-shadow: var(--accent-glow);
+}
+
+@media (hover: hover) {
+  .btn--primary:hover {
+    background: var(--accent-gradient);
+    filter: brightness(1.04);
+  }
+}
+
+.btn--quiet {
+  border-color: transparent;
+  background: none;
+}
+
+.btn--small {
+  min-height: var(--control-s);
+  padding: 0 var(--s-4);
+  font-size: var(--fs-hint);
+}
+
+/* Off: each rank keeps its own shape, in thin, faint words. A flat grey fill, a faint outline, or
+   words alone. aria-disabled is for a button that must keep the keyboard's place. */
+.btn:is([disabled], [aria-disabled="true"]) {
+  border-color: var(--off-edge);
+  background: none;
+  box-shadow: none;
+  color: var(--off-ink);
+  font-weight: var(--w-body);
+  filter: none;
+  cursor: default;
+  transform: none;
+}
+
+.btn--primary:is([disabled], [aria-disabled="true"]) {
+  border-color: transparent;
+  background: var(--hover);
+}
+
+.btn--quiet:is([disabled], [aria-disabled="true"]) {
+  border-color: transparent;
+}
+
+/* The system's colours give every button the same edge, so words alone get none here too. */
+@media (forced-colors: active) {
+  .btn:is([disabled], [aria-disabled="true"]) {
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  /* The fill is gone, so the one main action is known by a thicker edge. */
+  .btn--primary {
+    border-width: 3px;
+  }
+
+  .btn--quiet,
+  .btn--quiet:is([disabled], [aria-disabled="true"]) {
+    border-color: Canvas;
+  }
+}
+
+/* Segmented control: a fieldset of radios that looks like one pill. */
+
+.seg {
+  display: inline-flex;
+  flex-wrap: wrap; /* for large text; one row looks like a pill, two like a panel */
+  padding: 3px;
+  margin: 0;
+  border: 0;
+  border-radius: calc(var(--tap) / 2 + 3px);
+  background: var(--hover);
+  min-width: 0;
+}
+
+.seg label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 var(--s-4);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-small);
+  font-weight: var(--w-label);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--quick) var(--ease),
+    box-shadow var(--quick) var(--ease);
+}
+
+.seg input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+/* Shares the room equally between the choices. */
+.seg--fill {
+  display: flex;
+}
+
+.seg--fill label {
+  flex: 1;
+  justify-content: center;
+  padding-inline: var(--s-1); /* the shared width already gives them room */
+  font-variant-numeric: tabular-nums;
+}
+
+/* Off, or waiting for its script: thin, quiet words, like a button that is off. */
+.seg label:has(input:disabled) {
+  color: var(--muted);
+  font-weight: var(--w-body);
+  cursor: default;
+}
+
+.seg input:disabled {
+  cursor: default;
+}
+
+/* The ring carries the choice: the fill alone is too close to the pill it sits in. */
+.seg label:has(input:checked) {
+  background: var(--seg-on);
+  box-shadow:
+    inset 0 0 0 1.5px var(--muted),
+    var(--shadow-small);
+}
+
+@media (forced-colors: active) {
+  .seg {
+    border: 1px solid;
+  }
+
+  .seg label:has(input:checked):not(:has(input:focus-visible)) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+.seg label:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Fields. The name stands above its control at every width. A group of radios is a .field too. */
+
+.field {
+  display: grid;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.field__label {
+  font-size: var(--fs-small);
+  font-weight: var(--w-label);
+}
+
+.field__hint {
+  color: var(--muted);
+  font-size: var(--fs-hint);
+}
+
+.input {
+  width: 100%;
+  min-height: var(--tap);
+  padding: var(--s-2) var(--s-4);
+  border: 1px solid var(--control);
+  border-radius: var(--radius-m);
+  background: var(--raised);
+  font-size: var(--fs-body);
+}
+
+.input--big {
+  min-height: 3.5rem;
+  font-size: var(--fs-h3);
+  font-weight: var(--w-medium);
+}
+
+.input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+/* Slider. Quiet, so the one orange thing on a stage is the button or what is live. */
+
+.slider {
+  display: grid;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.slider__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s-3);
+  font-size: var(--fs-small);
+  font-weight: var(--w-label);
+  line-height: var(--leading-snug);
+}
+
+/* One line at every width: the name on the left, the value on the right. A long name wraps under
+   itself, and the value stays beside its first line. */
+.slider__head label {
+  flex: 1;
+  min-width: 0;
+}
+
+.slider__value {
+  flex: none;
+  max-width: 60%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.slider input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: var(--tap);
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.slider input[type="range"]::-webkit-slider-runnable-track {
+  height: var(--track);
+  border-radius: var(--radius-pill);
+  background: var(--control);
+}
+
+.slider input[type="range"]::-moz-range-track {
+  height: var(--track);
+  border-radius: var(--radius-pill);
+  background: var(--control);
+}
+
+.slider input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--thumb);
+  height: var(--thumb);
+  margin-top: calc((var(--track) - var(--thumb)) / 2);
+  border: 2px solid var(--thumb-edge);
+  border-radius: 50%;
+  background: var(--thumb-bg);
+  box-shadow: var(--shadow-small);
+}
+
+.slider input[type="range"]::-moz-range-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 2px solid var(--thumb-edge);
+  border-radius: 50%;
+  background: var(--thumb-bg);
+  box-shadow: var(--shadow-small);
+}
+
+/* The keyboard's ring goes around the thumb. Around the whole control it would strike through the
+   words above and below. */
+.slider input[type="range"]:focus-visible {
+  outline: none;
+}
+
+.slider input[type="range"]:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.slider input[type="range"]:focus-visible::-moz-range-thumb {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* Fills are dropped here, so the track needs an edge to be seen. */
+@media (forced-colors: active) {
+  .slider input[type="range"]::-webkit-slider-runnable-track {
+    border: 1px solid;
+  }
+
+  .slider input[type="range"]::-moz-range-track {
+    border: 1px solid;
+  }
+}
+
+.slider input[type="range"]:disabled {
+  cursor: default;
+}
+
+/* Named places on a slider. The input and its marks share one .slider__track, and a script sets
+   --at on each mark, from 0 to 1. A name starts at its tick. With --before it ends there, for a
+   place near the right edge or close to the next one. */
+.slider__track {
+  position: relative;
+  padding-bottom: calc(var(--tap) - var(--s-3)); /* the marks tuck in under the track */
+}
+
+.slider__mark {
+  --at: 0;
+  --x: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--at));
+  position: absolute;
+  bottom: 0;
+  left: var(--x);
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: var(--s-3) 0 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font-size: var(--fs-hint);
+  font-weight: var(--w-label);
+  line-height: 1.2;
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.slider__mark--before {
+  right: calc(100% - var(--x));
+  left: auto;
+  text-align: right;
+}
+
+.slider__mark::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -1px;
+  width: 2px;
+  height: 0.5rem;
+  border-radius: 1px;
+  background: var(--edge);
+}
+
+.slider__mark--before::before {
+  right: -1px;
+  left: auto;
+}
+
+.slider__mark[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: var(--w-loud);
+}
+
+/* Only where a pointer can leave: a finger's hover stays behind after the tap. */
+@media (hover: hover) {
+  .slider__mark:hover:not(:disabled) {
+    color: var(--ink);
+    font-weight: var(--w-loud);
+  }
+}
+
+/* Off: a slider nothing answers has no thumb to pull. */
+.slider__track input:disabled::-webkit-slider-thumb {
+  visibility: hidden;
+}
+
+.slider__track input:disabled::-moz-range-thumb {
+  visibility: hidden;
+}
+
+@media (scripting: none) {
+  .slider__track input,
+  .slider__mark {
+    display: none;
+  }
+
+  .slider__track {
+    padding: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .slider__mark::before {
+    background: CanvasText;
+  }
+
+  .slider__mark[aria-pressed="true"] {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+}
+
+/* Figures: a number with a small label. One size on every stage. */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: var(--s-5) var(--s-4);
+  margin: 0;
+}
+
+.stat {
+  display: grid;
+  gap: var(--s-1);
+  align-content: start;
+  min-width: 0;
+}
+
+.stat dt,
+.stat__label {
+  color: var(--muted);
+  font-size: var(--fs-hint);
+  font-weight: var(--w-label);
+}
+
+.stat dd,
+.stat__value {
+  font-family: var(--font-display);
+  font-weight: var(--w-display);
+  font-size: var(--fs-figure-small);
+  line-height: 1.1;
+  letter-spacing: var(--track-display);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* For the one figure on the page that is the whole point of its stage: the years in chapter 4. */
+.stat--big dd,
+.stat--big .stat__value {
+  font-size: var(--fs-figure);
+}
+
+/* No value yet: a quiet dash. */
+.is-empty {
+  color: var(--muted);
+}
+
+.stat__unit {
+  font-family: var(--font-sans);
+  font-size: var(--fs-small);
+  font-weight: var(--w-label);
+  letter-spacing: 0;
+  color: var(--muted);
+  margin-left: 0.25em;
+}
+
+.stat__meta {
+  color: var(--muted);
+  font-size: var(--fs-hint);
+}
+
+/* Chips: how far to trust a number. */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  height: var(--chip-h);
+  padding: 0 0.5rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--chip-edge);
+  background: var(--chip-bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-chip);
+  font-weight: var(--w-label);
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.chip--live::before,
+.chip--checked::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-halo);
+}
+
+.chip--checked::before {
+  background: var(--ok);
+  box-shadow: none;
+}
+
+.chip--failed {
+  color: var(--danger);
+  border-color: currentColor;
+}
+
+/* Bits: 256 small tiles, 8 rows of 32. Clear glass is 0, lit amber is 1. */
+
+.bits {
+  --cols: 32;
+  --gap: clamp(1px, 0.35vw, 3px);
+  --ring: 1.5px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  align-content: start;
+  gap: var(--gap);
+  width: 100%;
+  aspect-ratio: 4; /* holds the grid's place before the script fills it */
+}
+
+.bit {
+  aspect-ratio: 1;
+  border-radius: 22%;
+  background: var(--bit-off);
+  box-shadow: inset 0 0 0 1px var(--bit-off-edge);
+  transition:
+    background var(--move) var(--ease),
+    transform var(--move) var(--ease-snap);
+}
+
+.bit.is-on {
+  background: var(--bit-on);
+  box-shadow: inset 0 0 0 1px var(--bit-on-edge);
+}
+
+.bit.is-flip {
+  outline: 2px solid var(--bit-flip);
+  outline-offset: 0;
+  transform: scale(0.82);
+}
+
+/* The band: one edged shape around the run of clear tiles of a hash that won. It is the page's
+   signature, so it has one look everywhere. createBits().paint(bytes, { band: n }) places it.
+   Whole rows are ::before, the row the run ends in is ::after, and together they are one shape.
+   The numbers here are block 0's 43 clear tiles, so a page without scripts can show it too. */
+
+.bits__band {
+  --rows: 2; /* rows the run touches */
+  --full: 1; /* rows it fills */
+  --rest: 11; /* tiles in the row it ends in */
+  --line: 1px;
+  --r: 3px;
+  position: absolute;
+  z-index: -1;
+  grid-area: 1 / 1 / span var(--rows) / -1;
+  inset: calc(var(--gap) / -2 - var(--line) / 2);
+}
+
+.bits__band::before,
+.bits__band::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  border: var(--line) solid var(--cool);
+  background: linear-gradient(var(--bit-zone), var(--bit-zone)) var(--bits-bg, var(--stage-bg));
+}
+
+.bits__band::before {
+  top: 0;
+  width: 100%;
+  height: calc(100% * var(--full) / var(--rows));
+  border-radius: var(--r) var(--r) var(--r) 0;
+}
+
+/* Laid over the edge above it, which it hides for as far as it reaches. */
+.bits__band::after {
+  bottom: 0;
+  width: calc(100% * var(--rest) / var(--cols));
+  height: calc(100% / var(--rows) + var(--line));
+  border-top: 0;
+  border-radius: 0 0 var(--r) var(--r);
+}
+
+.bits__band.is-whole::before {
+  border-radius: var(--r);
+}
+
+.bits__band.is-whole::after,
+.bits__band.is-short::before {
+  display: none;
+}
+
+.bits__band.is-short::after {
+  height: 100%;
+  border-top: var(--line) solid var(--cool);
+  border-radius: var(--r);
+}
+
+/* Inside the band the glass is clear: the band's own tint shows through. */
+.bit.is-run {
+  background: none;
+}
+
+/* The words that name the band share its colour. */
+.bits__run {
+  color: var(--cool);
+  font-weight: var(--w-strong);
+}
+
+/* Tiles the target needs clear. A lit one still stands in the way, so it is ringed. A line of the
+   stage parts the ring from the fill, because blue and amber are too close in lightness. */
+.bit.is-zone:not(.is-on) {
+  background: var(--bit-zone);
+}
+
+.bit.is-zone.is-on {
+  box-shadow:
+    inset 0 0 0 var(--ring) var(--cool),
+    inset 0 0 0 calc(var(--ring) + 1px) var(--bits-bg, var(--stage-bg));
+}
+
+@media (min-width: 40em) {
+  .bits {
+    --ring: 2px;
+  }
+
+  .bits__band {
+    --line: 2px;
+    --r: 5px;
+  }
+}
+
+@media (max-width: 24em) {
+  .bits {
+    --ring: 1px;
+    --gap: 1px;
+  }
+}
+
+/* The system's own colours replace ours, so a lit tile is filled and a clear one is not. */
+@media (forced-colors: active) {
+  .bit {
+    border: 1px solid GrayText;
+  }
+
+  .bit.is-on {
+    border-color: CanvasText;
+    background: CanvasText;
+    box-shadow: none;
+    forced-color-adjust: none;
+  }
+
+  .bit.is-zone {
+    border: 2px solid Highlight;
+  }
+
+  .bit.is-zone.is-on {
+    padding: 1px; /* the gap between the ring and the fill */
+    border-width: var(--ring);
+    background-clip: content-box;
+    box-shadow: none;
+  }
+
+  .bit.is-flip {
+    outline: 2px solid Highlight;
+  }
+
+  /* Inside the band nothing is drawn, so its edge stands alone. */
+  .bit.is-run {
+    border: 0;
+  }
+
+  .bits__band {
+    --line: 2px;
+  }
+
+  .bits__band::before,
+  .bits__band::after {
+    border-color: CanvasText;
+  }
+}
+
+/* One pass over the grid when it arrives, then it rests. See lightOnArrival in js/ui/bits.js.
+   Paper never waits for it. */
+@media screen {
+  .bits.is-waiting .bit {
+    background: var(--bit-off);
+    box-shadow: inset 0 0 0 1px var(--bit-off-edge);
+  }
+
+  .bits.is-sweeping .bit {
+    animation: bit-land var(--move) var(--ease) backwards;
+    animation-delay: calc(var(--i) * 3ms);
+  }
+}
+
+@keyframes bit-land {
+  0% {
+    background: var(--bit-off);
+    box-shadow: inset 0 0 0 1px var(--bit-off-edge);
+    transform: none;
+  }
+
+  30% {
+    transform: scale(0.6);
+  }
+}
+
+/* An empty grid needs a script to fill it. */
+@media (scripting: none) {
+  .bits:empty {
+    display: none;
+  }
+}
+
+/* Hex and byte strings */
+
+.hex {
+  font-family: var(--font-mono);
+  font-size: clamp(0.72rem, 1.5vw, 0.9375rem);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  font-variant-ligatures: none;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A whole hash: one line where it fits, or two halves of 32 digits. Never broken elsewhere. */
+.hex--hash {
+  font-size: min(var(--fs-small), 5cqi);
+}
+
+.hex__half {
+  display: inline-block;
+}
+
+.hex__dim {
+  color: var(--muted);
+}
+
+.hex__hot {
+  color: var(--accent-text);
+  font-weight: var(--w-strong);
+}
+
+/* Sources: every number says where it comes from. */
+
+.sources {
+  max-width: var(--measure);
+  margin-inline: auto;
+  border-top: 1px solid var(--hair);
+}
+
+.sources > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--tap);
+  padding-block: var(--s-3);
+  font-size: var(--fs-small);
+  font-weight: var(--w-label);
+  cursor: pointer;
+  list-style: none;
+}
+
+.sources > summary::-webkit-details-marker {
+  display: none;
+}
+
+.sources > summary::after {
+  content: "+";
+  content: "+" / "";
+  color: var(--muted);
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.sources[open] > summary::after {
+  content: "\2212";
+  content: "\2212" / "";
+}
+
+.sources__body {
+  display: grid;
+  gap: var(--s-3);
+  padding-block: var(--s-2) var(--s-5); /* above: room for the ring of the heading */
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+  line-height: 1.55;
+  overflow-wrap: anywhere; /* a long file name must not widen the page */
+}
+
+.sources__body > *,
+.sources__body li {
+  min-width: 0;
+}
+
+.sources__body ul {
+  display: grid;
+  gap: var(--s-2);
+  padding-left: 1.2em;
+  list-style: disc;
+}
+
+/* A link inside a sentence has words and a comma right beside it, and a ring would strike them. In
+   focus it is filled instead. Forced colours drop the fill and draw the outline. */
+:is(.sources__body, .foot) a:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: 0;
+  background: var(--focus);
+  color: var(--bg);
+}
+
+/* A chart is a canvas inside a box that fixes its shape. */
+
+.chart {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 7;
+  min-height: 12rem;
+}
+
+.chart canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-4);
+  color: var(--muted);
+  font-size: var(--fs-hint);
+  font-weight: var(--w-medium);
+}
+
+.legend__key {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+}
+
+.legend__key::before {
+  content: "";
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 3px;
+  background: var(--key, var(--ink));
+}
+
+/* No script: the lab says so plainly. */
+
+.noscript {
+  padding: var(--s-4);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}
+
+/* Paper: what can be read stays, what can only be pressed goes. A lab that never
+   came near the screen prints its plain text. Colours are in tokens.css. */
+@media print {
+  .skip,
+  .bar,
+  .hero__cue,
+  .btn,
+  .slider > :not(.slider__head), /* its name and value stay */
+  .seg label:not(:has(input:checked)),
+  [data-lab-failed],
+  .bits:empty,
+  .bits__run:has(+ .bits:empty),
+  [data-lab]:not([data-lab-state="ready"]) canvas,
+  [data-lab="grid"]:not([data-lab-state="ready"]) {
+    display: none !important;
+  }
+
+  .hero,
+  .chapter,
+  .finale,
+  .foot {
+    padding-block: var(--s-6);
+  }
+
+  .chapter {
+    break-before: page;
+    border-top: 0;
+  }
+
+  .chapter__head,
+  .prose h3,
+  .sources > summary,
+  .finale__proof {
+    break-after: avoid;
+  }
+
+  .stage,
+  .finale {
+    break-inside: avoid;
+  }
+
+  .stage__say--hold,
+  .stage__hold {
+    min-height: 0;
+  }
+
+  /* Placed by height here: a grid area is lost when the page is cut into sheets. */
+  .bits__band {
+    grid-area: auto;
+    inset: calc(var(--gap) / -2 - var(--line) / 2);
+    bottom: auto;
+    height: calc((100% + var(--gap)) * var(--rows) / 8 + var(--line));
+  }
+
+  /* Plain blocks, which can be cut between any two lines. */
+  .sources__body,
+  .sources__body ul {
+    display: block;
+  }
+
+  .sources__body > *,
+  .sources__body li {
+    margin-block: var(--s-2);
+  }
+
+  .bit,
+  .bits__band,
+  .chip,
+  .stage * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* main.js opens these. This does the same where no script runs. */
+  .sources::details-content {
+    display: block;
+    block-size: auto;
+    content-visibility: visible;
+  }
+
+  .sources > summary::after {
+    display: none;
+  }
+}

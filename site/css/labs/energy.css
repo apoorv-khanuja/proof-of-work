@@ -1,0 +1,92 @@
+/* Styles that belong only to the "energy" lab. Shared parts live in ../ui.css. */
+
+/* The guess the figures rest on stands right above them. */
+.energy__scene {
+  display: grid;
+  gap: var(--s-4);
+  min-width: 0;
+}
+
+/* A caption for the two marks, close under their names, with room between for the ring of a mark
+   in focus. The room comes from the space below, so the stage is no taller. */
+.energy__machines {
+  margin-bottom: calc(var(--s-2) * -1);
+}
+
+@media (scripting: none) {
+  .energy__machines {
+    display: none;
+  }
+}
+
+/* Three figures: one under another on a phone, side by side with room. */
+
+.energy__figures {
+  gap: var(--s-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.energy__figures dd {
+  overflow-wrap: normal;
+}
+
+/* The space between figure and unit is already in the text. */
+.energy__figures .stat__unit {
+  margin-left: 0;
+}
+
+/* Room for the longest result, so the stage keeps its height as the slider moves. */
+[data-lab="energy"] .stage__say {
+  --lines: 4;
+}
+
+/* Measured on the stage in the reader's own text size. */
+@container (min-width: 38rem) {
+  .energy__figures {
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+  }
+
+  [data-lab="energy"] .stage__say {
+    --lines: 2;
+  }
+}
+
+@container (max-width: 19rem) {
+  [data-lab="energy"] .stage__say {
+    --lines: 5;
+  }
+}
+
+/* Very large text on a small phone: the first name takes two short lines, inside the stage. */
+@container (max-width: 15rem) {
+  [data-lab="energy"] .slider__mark--before {
+    min-width: 0;
+    width: 2.5em;
+    white-space: normal;
+  }
+}
+
+/* The less rounded figures, in "Numbers and sources". */
+
+.energy__exact {
+  display: grid;
+  gap: var(--s-1);
+  font-size: var(--fs-hint);
+  font-variant-numeric: tabular-nums;
+}
+
+.energy__exact > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--s-4);
+}
+
+.energy__exact dt {
+  color: var(--muted);
+}
+
+.energy__exact dd {
+  margin-left: auto;
+}

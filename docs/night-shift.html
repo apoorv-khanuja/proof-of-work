@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>The night shift: a build report</title>
+<style>
+  :root { --paper: #fffaf0; --ink: #2a2118; --soft: #7a6a58; --orange: #f7931a; --deep: #b05300; --line: #d9cbb4; --night: #1b1a2e; --mint: #2f7d5b; --rose: #b3402f; }
+  * { box-sizing: border-box; }
+  html { overflow-x: hidden; }
+  body { margin: 0; background: var(--night) radial-gradient(circle at 20% 10%, #2c2a4a 0, transparent 40%); color: var(--ink);
+    font: 16px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; padding: 28px 12px 56px; }
+  .sky { max-width: 460px; margin: 0 auto 14px; color: #f4e9d2; text-align: center; letter-spacing: .5em; font-size: 14px; }
+  .slip { max-width: 460px; margin: 0 auto; background: var(--paper); padding: 26px 22px 30px; position: relative;
+    box-shadow: 0 18px 40px rgba(0,0,0,.45); transform: rotate(-.4deg); }
+  .slip::before, .slip::after { content: ""; position: absolute; left: 0; right: 0; height: 12px;
+    background: linear-gradient(135deg, var(--paper) 25%, transparent 25%) 0 0 / 16px 12px, linear-gradient(225deg, var(--paper) 25%, transparent 25%) 0 0 / 16px 12px; }
+  .slip::before { top: -12px; transform: scaleY(-1); }
+  .slip::after { bottom: -12px; }
+  h1 { font: 800 30px/1.05 Georgia, "Times New Roman", serif; text-align: center; margin: 6px 0 2px; letter-spacing: -.01em; }
+  h1 span { color: var(--orange); }
+  .sub { text-align: center; color: var(--soft); margin: 0 0 4px; font-size: 13px; }
+  .open { text-align: center; font-size: 13px; margin: 0; }
+  hr { border: 0; border-top: 2px dashed var(--line); margin: 18px 0; }
+  h2 { font: 700 13px/1 ui-monospace, Menlo, monospace; text-transform: uppercase; letter-spacing: .18em; color: var(--deep); margin: 0 0 12px; }
+  .big { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+  .big b { display: block; font: 800 26px/1.1 Georgia, serif; }
+  .big small { color: var(--soft); font-size: 11.5px; line-height: 1.3; display: block; }
+  .item { margin: 0 0 14px; }
+  .item .top { display: flex; justify-content: space-between; gap: 10px; font-weight: 700; }
+  .item .top span:last-child { white-space: nowrap; }
+  .item p { margin: 2px 0 5px; font-size: 13.5px; color: #4a3d2f; font-family: Georgia, serif; line-height: 1.4; }
+  .bar { height: 7px; background: #f1e6d2; border-radius: 4px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--orange); border-radius: 4px; }
+  .bar i.sec { background: var(--mint); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  td, th { padding: 5px 0 5px 10px; text-align: right; border-bottom: 1px dotted var(--line); font-weight: 400; }
+  td:first-child, th:first-child { text-align: left; padding-left: 0; }
+  th { color: var(--soft); font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; }
+  tr.total td { font-weight: 800; border-bottom: 0; border-top: 2px solid var(--ink); padding-top: 8px; }
+  ul { margin: 0; padding: 0; list-style: none; font: 14px/1.45 Georgia, serif; }
+  li { padding-left: 26px; position: relative; margin-bottom: 7px; }
+  li::before { position: absolute; left: 0; top: 0; }
+  .yes li::before { content: "\2714"; color: var(--mint); font-weight: 800; }
+  .no li::before { content: "\25CB"; color: var(--rose); font-weight: 800; }
+  .todo li::before { content: "\261E"; color: var(--deep); }
+  .note { font: italic 13.5px/1.45 Georgia, serif; color: #4a3d2f; margin: 0 0 10px; }
+  .stamp { display: inline-block; border: 3px double var(--rose); color: var(--rose); padding: 4px 10px; font-weight: 800; letter-spacing: .12em;
+    transform: rotate(-6deg); margin: 6px 0 2px; font-size: 13px; }
+  .bye { text-align: center; font-size: 13px; color: var(--soft); margin: 0; }
+  .bye b { display: block; color: var(--ink); font: 800 18px/1.3 Georgia, serif; }
+  .after { margin-top: 10px; }
+  .mid { text-align: center; margin: 0; }
+  .w1 { width: 34%; } .w2 { width: 63%; } .w3 { width: 97%; } .w4 { width: 81%; } .w5 { width: 99%; } .w6 { width: 100%; } .w7 { width: 80%; } .w8 { width: 72%; } .w9 { width: 89%; } .w10 { width: 60%; } .w11 { width: 64%; } .w12 { width: 74%; }
+  .codes { text-align: center; letter-spacing: .3em; margin: 12px 0 0; font-size: 12px; color: var(--soft); word-break: break-all; }
+</style>
+</head>
+<body>
+<p class="sky" aria-hidden="true">&#9790; &middot; &#10022; &middot; &#10023; &middot; &#10022;</p>
+<main class="slip">
+  <p class="open">&#9749; OPEN ALL NIGHT &#9749;</p>
+  <h1>The Night Shift<br><span>Proof-of-Work Diner</span></h1>
+  <p class="sub">one order: &quot;something unique and surprising&quot;</p>
+  <p class="sub">29 to 30 Dec 2026 &middot; table for one, asleep</p>
+  <hr>
+  <div class="big">
+    <div><b>10h 04m</b><small>on the clock</small></div>
+    <div><b>55</b><small>agent runs</small></div>
+    <div><b>13.4M</b><small>tokens, give or take</small></div>
+  </div>
+  <hr>
+  <h2>Your order, course by course</h2>
+  <div class="item">
+    <div class="top"><span>Menu and mise en place</span><span>0h 23m</span></div>
+    <p>Five ideas pitched, one picked: a playable lesson on proof of work with a grid game for dessert. Page shell, design tokens and a tested math core.</p>
+    <div class="bar"><i class="w1"></i></div>
+  </div>
+  <div class="item">
+    <div class="top"><span>First service</span><span>0h 42m</span></div>
+    <p>Six builders cooked all eight chapters at once. The first tasters sent back tests that could not fail: one broke the hashing code on purpose and the tests still passed.</p>
+    <div class="bar"><i class="w2"></i></div>
+  </div>
+  <div class="item">
+    <div class="top"><span>Round 2: fewer things on the plate</span><span>1h 04m</span></div>
+    <p>One design system. Every stage cut to eight things or fewer. Chapter 7 became one slider, one sentence and three figures. Jargon defined where it first appears.</p>
+    <div class="bar"><i class="w3"></i></div>
+  </div>
+  <div class="item">
+    <div class="top"><span>Round 3: the control room, again</span><span>0h 54m</span></div>
+    <p>The grid game rebuilt around its trade-off, so a rule that earns more by burning gas no longer reads as a win.</p>
+    <div class="bar"><i class="w4"></i></div>
+  </div>
+  <div class="item">
+    <div class="top"><span>Round 4: real hashes only</span><span>1h 06m</span></div>
+    <p>Chapter 3 now runs a real double SHA-256 on every try. About half the text after each stage was cut.</p>
+    <div class="bar"><i class="w5"></i></div>
+  </div>
+  <div class="item">
+    <div class="top"><span>Round 5: honest bars</span><span>1h 06m</span></div>
+    <p>The game&#x27;s bars were on different scales, so a rule earning four times as much drew the same length. Now one scale.</p>
+    <div class="bar"><i class="w6"></i></div>
+  </div>
+  <div class="item">
+    <div class="top"><span>Round 6: the statistics bug</span><span>0h 53m</span></div>
+    <p>Chapter 6&#x27;s bars leaned the wrong way because races called off early could still have come closer. Fixed, and checked against the exact odds.</p>
+    <div class="bar"><i class="w7"></i></div>
+  </div>
+  <div class="item">
+    <div class="top"><span>Round 7: one second of overlap</span><span>0h 48m</span></div>
+    <p>On phones, a sentence printed over the figures for about a second after Start.</p>
+    <div class="bar"><i class="w8"></i></div>
+  </div>
+  <div class="item">
+    <div class="top"><span>Round 8: small phones</span><span>0h 59m</span></div>
+    <p>A layout jump at 360 px wide and a focus ring drawn through text.</p>
+    <div class="bar"><i class="w9"></i></div>
+  </div>
+  <div class="item">
+    <div class="top"><span>Round 9: the 150 times problem</span><span>0h 40m</span></div>
+    <p>A takeaway that said miners earned &quot;about 150 times&quot; as much in some weathers now gives both figures. Chapter links open where they point.</p>
+    <div class="bar"><i class="w10"></i></div>
+  </div>
+  <div class="item">
+    <div class="top"><span>Round 10: paper and no scripts</span><span>0h 42m</span></div>
+    <p>An empty table without JavaScript, slider marks that printed without their slider, and a number that looked like an off-by-one.</p>
+    <div class="bar"><i class="w11"></i></div>
+  </div>
+  <div class="item">
+    <div class="top"><span>Health inspection</span><span>0h 49m</span></div>
+    <p>Three inspectors, then fixes, then a fresh attacker who beat the first fixes with a comment trick, then fixes for that too.</p>
+    <div class="bar"><i class="w12 sec"></i></div>
+  </div>
+  <hr>
+  <h2>The kitchen</h2>
+  <p class="note">The rule of the house: whoever cooks a dish never tastes it. Builders build, fresh reviewers review, and nobody reviews their own work.</p>
+  <table>
+    <tr><th>Who</th><th>Runs</th><th>Tokens</th><th>Hours</th></tr>
+    <tr><td>Builders (cooks)</td><td>28</td><td>6.6M</td><td>8.3</td></tr>
+    <tr><td>Reviewers (tasters)</td><td>23</td><td>4.8M</td><td>4.6</td></tr>
+    <tr><td>Inspectors</td><td>4</td><td>0.8M</td><td>1.2</td></tr>
+    <tr><td>Head waiter</td><td>1</td><td>1.2M</td><td>10.1</td></tr>
+    <tr class="total"><td>Total</td><td>56</td><td>13.4M</td><td>&nbsp;</td></tr>
+  </table>
+  <p class="note after">Agent hours add up to more than the clock because cooks worked side by side. The head waiter's figure counts words written. Re-reading the order pad each turn came to about 150 million more tokens, billed at a small fraction of the normal rate. Between them the crew made 2,382 tool calls.</p>
+  <hr>
+  <h2>Health inspection</h2>
+  <p class="note">Nobody had inspected the place before tonight. A code audit and a browser attack went through the lesson. Nobody found a way to run code on a visitor&#x27;s page. The weak spot was the back door: who can change the repo.</p>
+  <ul class="yes">
+    <li>About 200 browser attacks on the lesson: hostile data, hostile links and 42 tries at the security policy. No script ran.</li>
+    <li>An endless answer from the one outside data source used to push the tab to about 1.5 GB of memory. It now stays at 181 MB.</li>
+    <li>The browser itself now refuses injected markup (Trusted Types), and a stale &quot;Live&quot; block falls back to the snapshot.</li>
+    <li>The repo&#x27;s own rule checker let 27 of the first auditor&#x27;s 29 hostile changes through. A second tester then tried 77 of their own and 36 got past the first fix. Now all 77 are caught.</li>
+    <li>Still open, and said plainly in the checker: a few script tricks that only a human reading the diff can catch.</li>
+  </ul>
+  <hr>
+  <h2>What left the kitchen</h2>
+  <ul class="yes">
+    <li>Eight playable chapters and an ending, in one static page with zero dependencies.</li>
+    <li>253 unit tests and nine browser test files, passing before the last commit.</li>
+    <li>Light and dark, 320 px to desktop, keyboard, reduced motion, forced colours, print and no JavaScript.</li>
+    <li>Every number sourced, computed in front of the reader, or labelled as illustrative.</li>
+  </ul>
+  <hr>
+  <h2>Nobody has tasted this yet</h2>
+  <ul class="no">
+    <li>Safari, Firefox, a real phone, a real screen reader. Everything ran in one headless Chromium.</li>
+    <li>The live mempool.space path. The kitchen has no line out, so only mocked answers and the built-in snapshot were seen.</li>
+    <li>A real Cloudflare deploy with the real headers.</li>
+    <li>A human reader. Every reviewer tonight was an AI.</li>
+    <li>Several cited sources could not be opened from here. They are listed in BACKLOG.md.</li>
+  </ul>
+  <hr>
+  <h2>The chef's confession</h2>
+  <p class="note">Rounds 1 to 6 fixed things that mattered. Rounds 7 to 9 fixed real but small things, and the design loop should have stopped after round 6 so the inspection could start sooner.</p>
+  <p class="note">Each round cost 35 to 60 minutes: builders took 15 to 35, a fresh reviewer 10 to 27, and the full test suite ran before every commit.</p>
+  <hr>
+  <h2>Left on your table</h2>
+  <ul class="todo">
+    <li>Hand it to one newcomer and one Bitcoiner. Watch where each stalls.</li>
+    <li>Write the opening line of intent and the closing invitation. The page teaches, and it does not yet say why it exists.</li>
+    <li>Before the page goes live, put a rule on the main branch or promote deploys by hand.</li>
+    <li>Read the sources marked for you in BACKLOG.md and date them.</li>
+    <li>Connect pow.orangepillnomad.com, as set out in docs/deploy.md.</li>
+  </ul>
+  <hr>
+  <p class="mid"><span class="stamp">NO SLOP SERVED</span></p>
+  <p class="bye"><b>Thank you. Come again.</b>Tips accepted in sats per kWh.</p>
+  <p class="codes">000000000019d6689c085ae1</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,51 @@
+/* Styles that belong only to the "hero" lab. Shared parts live in ../ui.css. */
+
+/* The title, the grid and the sentence share the first screen, so height counts too. */
+.hero {
+  padding-top: clamp(1.5rem, 5vh, 6rem);
+}
+
+.hero__title {
+  margin-top: var(--s-3);
+  font-size: min(var(--fs-hero), 8vh + 1rem);
+}
+
+.hero__lede {
+  max-width: 46rem;
+  margin-top: var(--s-4);
+  text-wrap: balance;
+}
+
+.hero__proof {
+  margin-top: var(--s-6);
+  padding-block: var(--s-5);
+  gap: var(--s-4);
+}
+
+.hero__grid {
+  display: grid;
+  gap: var(--s-1);
+}
+
+.hero__run {
+  font-size: var(--fs-small);
+  line-height: var(--leading-snug);
+  text-align: left;
+}
+
+/* Room for the longer of its two sentences: the one in the page, before the hash is checked. */
+.hero__proof .stage__say {
+  --lines: 2;
+}
+
+@media (min-width: 40em) {
+  .hero__proof .stage__say {
+    --lines: 1;
+  }
+}
+
+@media (scripting: none) {
+  .hero__run {
+    display: none;
+  }
+}

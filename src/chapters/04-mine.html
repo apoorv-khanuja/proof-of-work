@@ -1,0 +1,145 @@
+        <section class="chapter" id="mine" aria-labelledby="mine-title">
+          <header class="chapter__head">
+            <p class="chapter__num">Chapter 4</p>
+            <h2 class="chapter__title" id="mine-title">Mine it yourself</h2>
+            <p class="chapter__lede">
+              Change the nonce, hash the header again, and repeat until the hash is at or below the
+              target. Your device can do this.
+            </p>
+          </header>
+
+          <div class="stage stage--narrow" data-lab="mine">
+            <p class="stage__stamp">
+              <span class="chip">Practice</span>
+              <span>Real hashes, an easier target.</span>
+            </p>
+            <div class="mine__setup">
+              <label class="field">
+                <span class="field__label">Your message</span>
+                <input
+                  class="input"
+                  id="mine-message"
+                  type="text"
+                  value="My first block"
+                  maxlength="80"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  disabled
+                  data-message
+                />
+              </label>
+              <div class="field" role="group" aria-labelledby="mine-level-label" data-level>
+                <span class="field__label" id="mine-level-label">Clear tiles needed</span>
+                <div class="seg seg--fill">
+                  <label><input type="radio" name="mine-level" value="16" disabled />16</label>
+                  <label><input type="radio" name="mine-level" value="20" checked disabled />20</label>
+                  <label><input type="radio" name="mine-level" value="24" disabled />24</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="mine__hash">
+              <p class="stage__label mine__label">
+                <span data-label>Your block</span>
+                <span data-run></span>
+              </p>
+              <div class="bits" data-bits role="img" aria-label="Your block's hash will appear here"></div>
+            </div>
+
+            <div class="stage__actions">
+              <button class="btn btn--primary mine__button" type="button" disabled data-go>Start mining</button>
+            </div>
+
+            <p class="stage__say stage__say--hold" data-say>
+              A hash with 20 clear tiles takes about 1&nbsp;million tries on average.
+            </p>
+            <p class="vh" role="status" data-status></p>
+
+            <div class="mine__after" data-after hidden>
+              <div class="stat stat--big">
+                <p class="stat__label">At this speed, a real block would take</p>
+                <p class="stat__value is-empty" data-real>&ndash;</p>
+                <p class="stat__meta" data-stamp>&nbsp;</p>
+              </div>
+            </div>
+            <noscript><p class="noscript">This part needs JavaScript. It mines a practice block in your browser.</p></noscript>
+          </div>
+
+          <div class="prose">
+            <p>
+              Your block's header is laid out like a real one and follows the same rule. But its
+              target is far easier, and it is not part of any chain.
+            </p>
+            <p>
+              Mine again and the count changes, often by a lot. Every try has the same tiny chance. A
+              million misses do not make the next try more likely to win.
+            </p>
+            <p>
+              No trick finds the winner. The only way is to keep trying, so a small enough hash is
+              proof of work.
+            </p>
+            <p>
+              But if everyone adds machines, blocks should come faster and faster. Unless the target
+              moves.
+            </p>
+          </div>
+
+          <details class="sources">
+            <summary>Numbers and sources</summary>
+            <div class="sources__body">
+              <ul>
+                <li>
+                  Your block's header: version 1; block&nbsp;0's hash as the previous block; the double
+                  SHA-256 of your message where a real block has its merkle root; the time you pressed
+                  start; the target in compact form; and the nonce.
+                </li>
+                <li data-proof-item hidden>
+                  The block you just mined, as its 80 bytes, with the winning nonce
+                  <span data-nonce></span> last. The nonce counts from 0, so the first try is nonce 0.
+                  <span class="hex mine__proof" data-proof></span>
+                  Hash them twice with SHA-256 and reverse the bytes to get the winning hash.
+                  <span class="hex mine__proof" data-hex></span>
+                </li>
+                <li>
+                  Average tries are 2<sup>256</sup> ÷ (target + 1), the figure Bitcoin Core calls the
+                  work in a block, from <span class="mono">GetBitsProof</span> in
+                  <a href="https://github.com/bitcoin/bitcoin/blob/master/src/chain.cpp">src/chain.cpp</a>, read 29 Dec 2026.
+                  The compact form rounds a target down slightly, so 20 clear tiles takes 1,048,577
+                  tries on average and not 1,048,576.
+                </li>
+                <li>
+                  Time for a real block is average tries at the real target, divided by your best
+                  tries per second, <span class="nowrap" data-rate>measured once you mine</span>. It is an estimate for one thread of this page. Special mining
+                  hardware is far faster.
+                </li>
+                <li>
+                  Your best speed is the fastest stretch of at least a fifth of a second since you
+                  opened the page. The first tenth of a second of each run is left out, because the
+                  browser is still getting up to speed. If a run ends too soon to time, the page
+                  hashes on for a moment, only to measure.
+                </li>
+                <li>
+                  Ten minutes is the pace Bitcoin aims for, <span class="mono">nPowTargetSpacing</span>
+                  in Bitcoin Core's
+                  <a href="https://github.com/bitcoin/bitcoin/blob/master/src/kernel/chainparams.cpp">src/kernel/chainparams.cpp</a>,
+                  read 29 Dec 2026.
+                </li>
+                <li>
+                  The real target comes from the latest block's bits, through mempool.space. If that
+                  cannot be reached, it comes from a saved block, from the AWS Public Blockchain Data
+                  set, read 29 Dec 2026.
+                </li>
+                <li>
+                  The first 64 of the 80 bytes do not change with the nonce, so the miner works
+                  through them once and reuses the result. Real mining software and hardware do the
+                  same.
+                </li>
+                <li>
+                  A nonce has 4,294,967,296 values. If they run out, the miner moves the header's time
+                  on by one second and starts again. Real miners also change data inside the block.
+                </li>
+              </ul>
+            </div>
+          </details>
+        </section>
