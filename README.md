@@ -25,7 +25,8 @@ npm run check    # the rules for what ships
 npm run e2e      # browser tests; needs Playwright and Chromium on your machine
 ```
 
-The page was built with AI agents under human direction. `docs/night-shift.html` is the build report.
+The page was built with AI agents under human direction. `docs/night-shift.html` is the build report
+and `docs/playbook.md` is the method.
 
 ## What it promises
 
